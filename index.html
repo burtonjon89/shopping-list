@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shopping Buddy</title>
+<meta name="theme-color" content="#f6f7f4" id="themeColor">
+<script>
+// Theme: 'auto' follows the phone, or 'light' / 'dark'. Set before the page draws so it never flashes.
+(function(){var t='auto';try{t=localStorage.getItem('sl_theme')||'auto'}catch(e){}
+ var dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+ document.documentElement.dataset.theme=dark?'dark':'light';})();
+</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Shopping Buddy">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:'DM Sans';font-style:normal;font-display:swap;font-weight:100 1000;src:url(vendor/fonts/dm-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'DM Sans';font-style:normal;font-display:swap;font-weight:100 1000;src:url(vendor/fonts/dm-sans-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{
+  --bg:#f6f7f4; --card:#ffffff; --ink:#22262a; --muted:#7c838a; --line:#e7e9e4; --soft:#eef0ec;
+  --accent:#1f8a5b; --accent-ink:#ffffff; --accent-soft:#e3f3ea; --danger:#d64545;
+  --shadow:0 1px 2px rgba(20,30,20,.05),0 4px 14px rgba(20,30,20,.06);
+  color-scheme:light;
+}
+:root[data-theme=dark]{--bg:#141716; --card:#1f2321; --ink:#eef1ef; --muted:#959d98; --line:#2c312e; --soft:#272c29;
+  --accent:#3cbf83; --accent-ink:#0c1a12; --accent-soft:#1c3328; --shadow:none; color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;font-size:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+#app{max-width:560px;margin:0 auto;min-height:100vh;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 40px)}
+header{display:flex;align-items:center;gap:10px;padding:4px 2px 10px}
+.logo{width:42px;height:42px;border-radius:13px;background:var(--accent);display:grid;place-items:center;font-size:22px;flex:none}
+.htitle{font-weight:900;font-size:22px;line-height:1.1}
+.hsub{color:var(--muted);font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
+header>div:nth-child(2){min-width:0}
+#hsub{overflow:hidden;text-overflow:ellipsis}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
+.dot.off{background:#d9a21b}.dot.local{background:var(--muted)}
+.hbtns{margin-left:auto;display:flex;gap:8px}
+.iconbtn{border:0;background:var(--card);box-shadow:var(--shadow);width:40px;height:40px;border-radius:12px;font-size:18px}
+/* add bar */
+#addWrap{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 8px;margin:0 -2px}
+#addForm{display:flex;gap:8px}
+#addInput{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;font-size:17px;outline:none}
+#addInput:focus{border-color:var(--accent)}
+#addBtn{border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:800;padding:0 18px;font-size:16px}
+#sugg{display:none;flex-wrap:wrap;gap:6px;padding:8px 2px 2px}
+#sugg.show{display:flex}
+#sugg .lbl{font-size:12.5px;font-weight:700;color:var(--muted);width:100%;text-transform:uppercase;letter-spacing:.05em}
+.chip{border:0;background:var(--card);box-shadow:var(--shadow);border-radius:999px;padding:7px 12px;font-size:14.5px;font-weight:600;white-space:nowrap}
+.chip b{color:var(--accent);margin-right:3px}
+.chip.on{background:var(--accent);color:var(--accent-ink)}
+/* list */
+.aisle{margin:14px 0 4px}
+.aisle h2{margin:0 0 6px 4px;font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;display:flex;gap:6px;align-items:center}
+.aisle h2 .n{margin-left:auto;margin-right:6px;font-weight:700;letter-spacing:0}
+.rows{background:var(--card);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:0 12px 0 6px;min-height:54px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.tick{flex:none;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0}
+.tick i{width:26px;height:26px;border-radius:50%;border:2.2px solid color-mix(in srgb,var(--muted) 55%,transparent);display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:900;color:transparent;transition:.15s}
+.row.done .tick i,.row.ticking .tick i{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.row .body{flex:1;min-width:0;padding:9px 0;border:0;background:none;text-align:left}
+.row .nm{font-size:17px;font-weight:600;line-height:1.25;word-break:break-word}
+.row .qty{display:inline-block;margin-left:6px;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:13px;border-radius:7px;padding:1px 7px;vertical-align:2px}
+.row .meta{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:1px}
+.row.done .nm,.row.ticking .nm{text-decoration:line-through;color:var(--muted)}
+.row.ticking{transition:opacity .35s .15s;opacity:.4}
+.row.flash{animation:flash 1.2s}
+@keyframes flash{0%,40%{background:var(--accent-soft)}100%{background:transparent}}
+#trolley{margin-top:22px}
+#trolley .head{display:flex;align-items:center;gap:8px;margin:0 0 6px 4px}
+#trolley .head h2{margin:0;font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+#trolley .head .btn{margin-left:auto}
+.empty{text-align:center;padding:40px 20px 10px;color:var(--muted)}
+.empty .big{font-size:48px}
+.empty p{margin:8px 0 0;font-weight:600}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:800;background:var(--soft)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.danger{background:transparent;color:var(--danger);border:1.5px solid color-mix(in srgb,var(--danger) 40%,transparent)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:14px}
+.btn.wide{width:100%;padding:13px}
+/* sheets */
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:20;display:none}
+#scrim.show{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--bg);border-radius:22px 22px 0 0;max-height:92vh;display:flex;flex-direction:column;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.sheet .sh{display:flex;align-items:center;padding:14px 16px 6px}
+.sheet .sh h3{margin:0;font-size:19px;font-weight:900;flex:1}
+.sheet .sb{overflow-y:auto;padding:6px 16px calc(env(safe-area-inset-bottom) + 18px)}
+.field{margin:12px 0}
+.field>label,.flabel{display:block;font-size:13px;font-weight:800;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.inp{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:11px 12px;font-size:16px;outline:none}
+.inp:focus{border-color:var(--accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.agrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.agrid button{border:1.5px solid var(--line);background:var(--card);border-radius:11px;padding:8px 9px;text-align:left;font-size:14px;font-weight:600}
+.agrid button.on{border-color:var(--accent);background:var(--accent-soft)}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:8px 4px;font-weight:700;font-size:14px}
+.seg button.on{background:var(--card);box-shadow:var(--shadow)}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px;margin:12px 0}
+.card h4{margin:0 0 4px;font-size:16px;font-weight:800}
+.card p{margin:0 0 10px;color:var(--muted);font-size:14px;line-height:1.4}
+.order{background:var(--card);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.order div{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-top:1px solid var(--line);font-weight:600;font-size:15px}
+.order div:first-child{border-top:0}
+.order span{flex:1}
+.order button{border:0;background:var(--soft);border-radius:9px;width:34px;height:32px;font-size:14px}
+.order button:disabled{opacity:.3}
+.switch{display:flex;align-items:center;gap:10px;padding:4px 0;font-weight:600}
+.switch input{width:22px;height:22px;accent-color:var(--accent)}
+.wlist{background:var(--card);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.wk{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;border-top:1px solid var(--line);min-height:50px}
+.wk:first-child{border-top:0}
+.wk input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.wk .wn{flex:1;font-weight:600;font-size:16px}
+.wk small{display:block;color:var(--muted);font-weight:500;font-size:12.5px}
+.star{border:0;background:none;font-size:20px;width:38px;height:38px;color:var(--muted)}
+.muted{color:var(--muted);font-size:13.5px;line-height:1.4}
+#toast{white-space:nowrap;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:14px;font-weight:700;font-size:14.5px;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:92vw;display:flex;align-items:center;gap:12px}
+#toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+#toast button{border:0;background:none;color:var(--accent);font-weight:900;padding:2px 4px}
+[data-theme=light] #toast button{color:#7fe0b0}
+/* sign in */
+#login{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;overflow-y:auto}
+#login.show{display:block}
+#login .in{max-width:400px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 60px) 22px 40px;text-align:center}
+#login .logo{width:72px;height:72px;font-size:38px;border-radius:22px;margin:0 auto 14px}
+#login h1{margin:0 0 6px;font-size:26px}
+#login form{text-align:left;margin-top:22px}
+#loginErr{color:var(--danger);font-weight:700;font-size:14px;min-height:20px;margin:8px 0}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">🛒</div>
+    <div>
+      <div class="htitle">Shopping Buddy</div>
+      <div class="hsub"><span class="dot" id="syncDot"></span><span id="hsub">Loading…</span></div>
+    </div>
+    <div class="hbtns">
+      <button class="iconbtn" id="calBtn" aria-label="Plan a shop">📅</button>
+      <button class="iconbtn" id="themeBtn" aria-label="Switch light or dark mode"></button>
+      <button class="iconbtn" id="setBtn" aria-label="Settings">⚙️</button>
+    </div>
+  </header>
+  <div id="addWrap">
+    <form id="addForm" autocomplete="off">
+      <input id="addInput" placeholder="Add an item, e.g. 2 milk" enterkeyhint="done" autocapitalize="sentences" aria-label="Add an item">
+      <button id="addBtn" type="submit">Add</button>
+    </form>
+    <div id="sugg"></div>
+  </div>
+  <div id="nudge"></div>
+  <div id="list"></div>
+</div>
+
+<div id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast"><span id="toastMsg"></span><button id="toastUndo" hidden>Undo</button></div>
+
+<div id="login">
+  <div class="in">
+    <div class="logo">🛒</div>
+    <h1>Shopping Buddy</h1>
+    <div class="muted">Sign in with the family login you use for the Baby Tracker.</div>
+    <form id="loginForm">
+      <div class="field"><label for="lEmail">Email</label><input class="inp" id="lEmail" name="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="lPass">Password</label><input class="inp" id="lPass" name="password" type="password" autocomplete="current-password" required></div>
+      <div id="loginErr"></div>
+      <button class="btn primary wide" type="submit">Sign in</button>
+    </form>
+  </div>
+</div>
+
+<script type="module">
+import * as Sync from './sync.js';
+import { AISLES, AISLE, guessAisle, parseItem, slug } from './aisles.js';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pref = (k, d) => { try { return localStorage.getItem('sl_' + k) ?? d } catch (e) { return d } };
+const setPref = (k, v) => { try { localStorage.setItem('sl_' + k, v) } catch (e) {} };
+
+/* ---------- data ---------- */
+const items = () => Sync.all('items');
+const usuals = () => Sync.all('usual');
+function aisleOrder() {
+  const saved = (Sync.get('meta/aisles') || {}).order || [];
+  const keys = saved.filter(k => AISLE[k]);
+  for (const a of AISLES) if (!keys.includes(a.k)) keys.splice(a.k === 'other' ? keys.length : Math.max(0, keys.indexOf('other') < 0 ? keys.length : keys.indexOf('other')), 0, a.k);
+  return keys;
+}
+const myName = () => pref('name', '');
+
+function remember(it) {
+  const s = slug(it.name), u = Sync.get('usual/' + s) || { s, n: 0 };
+  // dates: one per shop (adds within 3 days count as the same shop), so we can tell staples from one-offs
+  const now = Date.now(), dates = (u.dates || []).slice(-9);
+  if (!dates.length || now - dates[dates.length - 1] > 3 * 864e5) dates.push(now);
+  Sync.set('usual/' + s, { ...u, name: it.name, aisle: it.aisle, n: (u.n || 0) + 1, last: now, dates });
+}
+function addItem(raw, opts = {}) {
+  const { name, qty } = parseItem(raw);
+  if (!name) return;
+  const s = slug(name);
+  const same = items().find(i => slug(i.name) === s);
+  if (same && !same.done) {
+    if (qty && qty !== same.qty) { Sync.set('items/' + same.id, { ...same, qty }); toast(`Updated ${same.name} to ${qty}`); }
+    else toast(`${same.name} is already on the list`);
+    flash(same.id); return;
+  }
+  const remembered = Sync.get('usual/' + s);
+  const it = same
+    ? { ...same, done: false, doneAt: null, doneBy: null, qty: qty || same.qty, at: Date.now(), by: myName() }
+    : { id: uid(), name, qty, note: '', aisle: opts.aisle || (remembered && remembered.aisle) || guessAisle(name), done: false, at: Date.now(), by: myName() };
+  Sync.set('items/' + it.id, it);
+  remember(it);
+  queueNote('add', it.name);
+  if (!opts.quiet) flashLater(it.id);
+}
+function setDone(it, done) {
+  Sync.set('items/' + it.id, { ...it, done, doneAt: done ? Date.now() : null, doneBy: done ? myName() : null });
+}
+
+/* ---------- drawing ---------- */
+let flashId = null;
+function flashLater(id) { flashId = id; }
+function flash(id) { const el = document.querySelector(`[data-id="${id}"]`); if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+
+function rowHtml(it) {
+  const meta = [it.note, it.done ? (it.doneBy && it.doneBy !== myName() ? 'got by ' + it.doneBy : '') : (it.by && it.by !== myName() ? 'added by ' + it.by : '')].filter(Boolean).join(' · ');
+  return `<div class="row${it.done ? ' done' : ''}" data-id="${it.id}">
+    <button class="tick" data-act="tick" aria-label="${it.done ? 'Put back on the list' : 'Got it'}: ${esc(it.name)}"><i>✓</i></button>
+    <button class="body" data-act="edit"><div class="nm">${esc(it.name)}${it.qty ? `<span class="qty">${esc(it.qty)}</span>` : ''}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}</button>
+  </div>`;
+}
+function render() {
+  const all = items(), todo = all.filter(i => !i.done), got = all.filter(i => i.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+  const order = aisleOrder();
+  let html = '';
+  if (!todo.length) html += `<div class="empty"><div class="big">${got.length ? '🎉' : '🧺'}</div><p>${got.length ? 'All done! Everything is in the trolley.' : 'The list is empty.'}</p>
+    <button class="btn primary" data-act="week" style="margin-top:16px">🗓️ Start next week’s list</button><p class="muted">Runs through your staples and regulars first.</p></div>`;
+  for (const k of order) {
+    const here = todo.filter(i => (AISLE[i.aisle] ? i.aisle : 'other') === k).sort((a, b) => a.name.localeCompare(b.name));
+    if (!here.length) continue;
+    const a = AISLE[k];
+    html += `<section class="aisle"><h2><span>${a.e}</span>${esc(a.n)}<span class="n">${here.length}</span></h2><div class="rows">${here.map(rowHtml).join('')}</div></section>`;
+  }
+  if (todo.length) html += `<div style="text-align:center;margin-top:18px"><button class="btn sm ghost" data-act="week">🗓️ Add staples &amp; regulars</button></div>`;
+  if (got.length) html += `<section id="trolley"><div class="head"><h2>🛒 In the trolley · ${got.length}</h2><button class="btn sm" data-act="clear">Clear</button></div><div class="rows">${got.map(rowHtml).join('')}</div></section>`;
+  $('#list').innerHTML = html;
+  const n = todo.length;
+  $('#hsub').textContent = (n ? `${n} to get` : 'Nothing to get') + ' · ' + syncText();
+  $('#syncDot').className = 'dot ' + (Sync.isLocal() ? 'local' : (!navigator.onLine || Sync.pending()) ? 'off' : '');
+  renderSugg();
+  if (flashId) { const id = flashId; flashId = null; requestAnimationFrame(() => flash(id)); }
+  keepAwake();
+}
+function syncText() {
+  if (Sync.isLocal()) return 'this phone only';
+  if (!navigator.onLine) return 'offline, will sync';
+  if (Sync.pending()) return 'syncing…';
+  return 'synced';
+}
+
+/* ---------- usuals (quick add) ---------- */
+let focused = false;
+function renderSugg() {
+  const q = $('#addInput').value.trim().toLowerCase();
+  const onList = new Set(items().filter(i => !i.done).map(i => slug(i.name)));
+  const typed = q ? parseItem(q).name.toLowerCase() : '';
+  let list = usuals().filter(u => !onList.has(u.s));
+  if (typed) list = list.filter(u => u.name.toLowerCase().includes(typed)).sort((a, b) => (b.name.toLowerCase().startsWith(typed)) - (a.name.toLowerCase().startsWith(typed)) || b.n - a.n);
+  else list.sort((a, b) => b.n - a.n || b.last - a.last);
+  list = list.slice(0, typed ? 6 : 12);
+  const show = list.length && (focused || q || !items().some(i => !i.done));
+  const el = $('#sugg');
+  el.classList.toggle('show', !!show);
+  el.innerHTML = show ? `<div class="lbl">${typed ? 'Add again' : 'Your usuals'}</div>` + list.map(u => `<button class="chip" type="button" data-usual="${esc(u.s)}"><b>+</b>${esc(u.name)}</button>`).join('') : '';
+}
+$('#sugg').addEventListener('pointerdown', e => { if (e.target.closest('[data-usual]')) e.preventDefault(); });   // keep the keyboard up
+$('#sugg').addEventListener('click', e => {
+  const b = e.target.closest('[data-usual]'); if (!b) return;
+  const u = Sync.get('usual/' + b.dataset.usual); if (!u) return;
+  const { qty } = parseItem($('#addInput').value);
+  addItem((qty ? qty + ' ' : '') + u.name, { aisle: u.aisle });
+  $('#addInput').value = ''; renderSugg();
+});
+$('#addInput').addEventListener('input', renderSugg);
+$('#addInput').addEventListener('focus', () => { focused = true; renderSugg(); });
+$('#addInput').addEventListener('blur', () => { focused = false; setTimeout(renderSugg, 150); });
+$('#addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('#addInput').value.trim();
+  if (!v) return;
+  // "milk, bread, eggs" adds three things
+  v.split(/\s*[,;\n]\s*/).filter(Boolean).forEach(s => addItem(s));
+  $('#addInput').value = ''; renderSugg();
+});
+
+/* ---------- list taps ---------- */
+$('#list').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'clear') return clearTrolley();
+  if (b.dataset.act === 'week') return openWeek();
+  const row = b.closest('.row'), it = Sync.get('items/' + row.dataset.id); if (!it) return;
+  if (b.dataset.act === 'tick') {
+    if (it.done) { setDone(it, false); return; }
+    row.classList.add('ticking');
+    setTimeout(() => { setDone(it, true); if (!items().some(i => !i.done)) queueNote('done'); }, 380);
+  } else openEdit(it);
+});
+function clearTrolley() {
+  const got = items().filter(i => i.done);
+  if (!got.length) return;
+  Sync.setMany(got.map(i => ['items/' + i.id, null]));
+  toast(`Cleared ${got.length} item${got.length > 1 ? 's' : ''}`, () => Sync.setMany(got.map(i => ['items/' + i.id, i])));
+}
+
+/* ---------- sheets ---------- */
+function openSheet(title, body, onOpen) {
+  $('#sheet').innerHTML = `<div class="sh"><h3>${title}</h3><button class="iconbtn" data-close aria-label="Close">✕</button></div><div class="sb">${body}</div>`;
+  $('#scrim').classList.add('show');
+  onOpen && onOpen($('#sheet'));
+}
+function closeSheet() { $('#scrim').classList.remove('show'); $('#sheet').innerHTML = ''; }
+$('#scrim').addEventListener('click', e => { if (e.target === $('#scrim') || e.target.closest('[data-close]')) closeSheet(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+function openEdit(it) {
+  let aisle = AISLE[it.aisle] ? it.aisle : 'other';
+  const grid = () => aisleOrder().map(k => `<button type="button" data-aisle="${k}" class="${k === aisle ? 'on' : ''}">${AISLE[k].e} ${esc(AISLE[k].n)}</button>`).join('');
+  openSheet('Edit item', `
+    <form id="editForm">
+      <div class="field"><label for="eName">Item</label><input class="inp" id="eName" value="${esc(it.name)}" required></div>
+      <div class="two">
+        <div class="field"><label for="eQty">How many</label><input class="inp" id="eQty" value="${esc(it.qty)}" placeholder="e.g. 2 or 1 kg"></div>
+        <div class="field"><label for="eNote">Note</label><input class="inp" id="eNote" value="${esc(it.note)}" placeholder="e.g. the big one"></div>
+      </div>
+      <label class="switch"><input type="checkbox" id="eStaple" ${(Sync.get('usual/' + slug(it.name)) || {}).staple ? 'checked' : ''}> ⭐ Staple: always suggest it for a new week</label>
+      <div class="field"><span class="flabel">Aisle</span><div class="agrid" id="eAisle">${grid()}</div></div>
+      <button class="btn primary wide" type="submit">Save</button>
+      <div style="height:10px"></div>
+      <button class="btn danger wide" type="button" id="eDel">Remove from list</button>
+      <p class="muted" style="text-align:center">${it.by ? 'Added by ' + esc(it.by) + ', ' : 'Added '}${ago(it.at)}</p>
+    </form>`, sh => {
+    sh.querySelector('#eAisle').addEventListener('click', e => {
+      const b = e.target.closest('[data-aisle]'); if (!b) return;
+      aisle = b.dataset.aisle; sh.querySelector('#eAisle').innerHTML = grid();
+    });
+    sh.querySelector('#eDel').addEventListener('click', () => {
+      Sync.del('items/' + it.id); closeSheet();
+      toast(`Removed ${it.name}`, () => Sync.set('items/' + it.id, it));
+    });
+    sh.querySelector('#editForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = sh.querySelector('#eName').value.trim(); if (!name) return;
+      const next = { ...it, name, qty: sh.querySelector('#eQty').value.trim(), note: sh.querySelector('#eNote').value.trim(), aisle };
+      Sync.set('items/' + it.id, next);
+      // Remember the aisle so this item lands there next time too.
+      const s = slug(name), u = Sync.get('usual/' + s), staple = sh.querySelector('#eStaple').checked;
+      if (aisle !== it.aisle || name !== it.name || !!(u && u.staple) !== staple) Sync.set('usual/' + s, { s, n: 1, last: Date.now(), ...(u || {}), name, aisle, staple });
+      closeSheet();
+    });
+  });
+}
+
+/* ---------- new week: staples and regulars ---------- */
+const STARTERS = ['Milk', 'Bread', 'Eggs', 'Butter', 'Cheese', 'Bananas', 'Apples', 'Tomatoes', 'Onions', 'Potatoes', 'Carrots', 'Chicken', 'Mince', 'Yoghurt', 'Cereal', 'Coffee', 'Toilet paper', 'Nappies', 'Wipes'];
+function weekGroups() {
+  const now = Date.now(), onList = new Set(items().filter(i => !i.done).map(i => slug(i.name)));
+  const us = usuals().filter(u => !onList.has(u.s));
+  const days = u => (now - (u.last || 0)) / 864e5;
+  const gap = u => { const d = u.dates || []; return d.length > 1 ? (d[d.length - 1] - d[0]) / (d.length - 1) / 864e5 : null; };
+  const staples = us.filter(u => u.staple);
+  const due = [], others = [];
+  for (const u of us) {
+    if (u.staple) continue;
+    const g = gap(u);
+    // Bought on 2+ shops and it's been about as long as usual since last time: suggest it.
+    if (g && (u.dates || []).length >= 2 && days(u) >= g * 0.75) due.push({ ...u, why: g < 10 ? 'most weeks' : `about every ${Math.round(g / 7)} weeks` });
+    else others.push(u);
+  }
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  staples.sort(byName); due.sort(byName); others.sort((a, b) => (b.n || 0) - (a.n || 0) || byName(a, b));
+  const known = new Set(us.map(u => u.s).concat([...onList]));
+  const starters = us.length < 8 ? STARTERS.filter(n => !known.has(slug(n))).map(n => ({ s: slug(n), name: n, starter: 1 })) : [];
+  return { staples, due, others: others.slice(0, 30), starters };
+}
+function openWeek() {
+  const g = weekGroups(), picked = new Set([...g.staples, ...g.due].map(u => u.s));
+  const got = items().filter(i => i.done).length;
+  const row = (u, sub) => `<label class="wk"><input type="checkbox" data-s="${esc(u.s)}" ${picked.has(u.s) ? 'checked' : ''}><span class="wn">${esc(u.name)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${u.starter ? '' : `<button type="button" class="star${u.staple ? ' on' : ''}" data-star="${esc(u.s)}" aria-label="Staple">${u.staple ? '⭐' : '☆'}</button>`}</label>`;
+  const group = (title, hint, list, sub) => list.length ? `<div class="field"><span class="flabel">${title}</span>${hint ? `<p class="muted" style="margin:-2px 0 8px">${hint}</p>` : ''}<div class="wlist">${list.map(u => row(u, sub && sub(u))).join('')}</div></div>` : '';
+  const ago = u => { const d = Math.round((Date.now() - u.last) / 864e5); return d < 1 ? 'today' : d === 1 ? 'yesterday' : d < 14 ? d + ' days ago' : Math.round(d / 7) + ' weeks ago'; };
+  const empty = !g.staples.length && !g.due.length && !g.others.length && !g.starters.length;
+  openSheet('Next week’s list', `
+    ${got ? `<label class="switch"><input type="checkbox" id="wClear" checked> Clear the ${got} thing${got > 1 ? 's' : ''} in the trolley first</label>` : ''}
+    ${empty ? '<p class="muted">Everything you usually buy is already on the list.</p>' : ''}
+    ${group('⭐ Staples', 'Ticked every week. Tap ☆ on any item to make it a staple.', g.staples)}
+    ${group('🔁 Due again', 'You buy these regularly and it’s about time.', g.due, u => u.why)}
+    ${group('🕘 Bought before', '', g.others, u => 'last ' + ago(u))}
+    ${group('💡 Common staples', 'Tick any you buy most weeks. The app learns your regulars as you shop.', g.starters)}
+    <button class="btn primary wide" id="wGo" style="position:sticky;bottom:0">Add <span id="wN">${picked.size}</span> items</button>`, sh => {
+    const count = () => { sh.querySelector('#wN').textContent = sh.querySelectorAll('.wk input:checked').length; };
+    sh.addEventListener('change', e => { if (e.target.matches('.wk input')) count(); });
+    sh.addEventListener('click', e => {
+      const st = e.target.closest('[data-star]'); if (!st) return;
+      e.preventDefault();
+      const u = Sync.get('usual/' + st.dataset.star); if (!u) return;
+      const on = !u.staple; Sync.set('usual/' + u.s, { ...u, staple: on });
+      st.classList.toggle('on', on); st.textContent = on ? '⭐' : '☆';
+      if (on) { const cb = st.parentElement.querySelector('input'); cb.checked = true; count(); }
+    });
+    sh.querySelector('#wGo').addEventListener('click', () => {
+      const clear = sh.querySelector('#wClear');
+      if (clear && clear.checked) Sync.setMany(items().filter(i => i.done).map(i => ['items/' + i.id, null]));
+      const all = [...g.staples, ...g.due, ...g.others, ...g.starters];
+      const chosen = [...sh.querySelectorAll('.wk input:checked')].map(c => all.find(u => u.s === c.dataset.s)).filter(Boolean);
+      chosen.forEach(u => addItem(u.name, { aisle: u.aisle, quiet: true }));
+      closeSheet();
+      toast(chosen.length ? `Added ${chosen.length} item${chosen.length > 1 ? 's' : ''}` : 'Nothing added');
+      scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+}
+
+/* ---------- push notifications ---------- */
+// After someone adds things, wait until they've stopped for a bit, then send one
+// notification to the other phones: "Jon added Milk, Bread and 3 more".
+const deviceId = pref('device', '') || (() => { const d = uid(); setPref('device', d); return d; })();
+let noteAdds = [], noteDone = false, noteTimer = null;
+function queueNote(kind, name) {
+  if (Sync.isLocal()) return;
+  if (kind === 'add') { noteAdds.push(name); noteDone = false; } else noteDone = true;
+  clearTimeout(noteTimer); noteTimer = setTimeout(sendNote, 20000);
+}
+const joinNames = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
+function sendNote() {
+  clearTimeout(noteTimer);
+  if (!noteAdds.length && !noteDone) return;
+  const who = myName() || 'Someone', adds = [...new Set(noteAdds)];
+  const msg = adds.length
+    ? { title: `🛒 ${who} added to the list`, body: adds.length <= 4 ? joinNames(adds) : adds.slice(0, 3).join(', ') + ` and ${adds.length - 3} more` }
+    : { title: `✅ ${who} finished the shop`, body: 'Everything on the list is in the trolley.' };
+  noteAdds = []; noteDone = false;
+  const sb = Sync.client(); if (!sb) return;
+  sb.functions.invoke('shop-notify', { body: { ...msg, device: deviceId } }).catch(() => {});
+}
+addEventListener('pagehide', sendNote);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sendNote(); });
+
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:';
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+async function pushState() {
+  if (Sync.isLocal()) return 'local';
+  if (!pushSupported()) return isIOS ? 'ios-install' : 'unsupported';
+  const reg = await navigator.serviceWorker.getRegistration();
+  const sub = reg && await reg.pushManager.getSubscription();
+  return sub ? 'on' : Notification.permission === 'denied' ? 'blocked' : 'off';
+}
+const b64key = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+async function pushOn() {
+  if (await Notification.requestPermission() !== 'granted') { toast('Notifications are blocked for this app'); return false; }
+  const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+  const { data: k, error: kerr } = await Sync.client().functions.invoke('shop-notify', { body: { action: 'key' } });
+  if (kerr || !k || !k.key) { toast('Couldn’t turn on notifications. Try again online.'); return false; }
+  let sub = await reg.pushManager.getSubscription();
+  if (sub) await sub.unsubscribe();
+  sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64key(k.key) });
+  const { error } = await Sync.client().from('push_subs').upsert({ endpoint: sub.endpoint, sub: sub.toJSON(), device: deviceId, name: myName() });
+  if (error) { await sub.unsubscribe(); toast('Couldn’t turn on notifications. Try again online.'); return false; }
+  toast('🔔 Notifications on'); return true;
+}
+async function pushOff() {
+  const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
+  if (sub) { await Sync.client().from('push_subs').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); }
+  toast('🔕 Notifications off');
+}
+const PUSH_TEXT = {
+  local: 'Notifications need sharing to be set up.',
+  'ios-install': 'On iPhone, add this app to your Home Screen first (Share → Add to Home Screen), then open it from there to turn notifications on.',
+  unsupported: 'This browser can’t show notifications. Try Chrome, or install the app to your home screen.',
+  blocked: 'Notifications are blocked. Allow them for this app in your phone’s settings, then come back here.',
+  off: 'Get a notification when someone else adds to the list or finishes the shop.',
+  on: 'On for this phone. You’ll hear when someone else adds to the list or finishes the shop.',
+};
+async function fillPush(box) {
+  const st = await pushState();
+  box.innerHTML = `<p class="muted" style="margin:0 0 8px">${PUSH_TEXT[st]}</p>` +
+    (st === 'off' ? '<button class="btn primary" data-push="on">🔔 Turn on notifications</button>' : st === 'on' ? '<button class="btn ghost" data-push="off">Turn off on this phone</button>' : '');
+  box.onclick = async e => {
+    const b = e.target.closest('[data-push]'); if (!b) return;
+    b.disabled = true;
+    try { b.dataset.push === 'on' ? await pushOn() : await pushOff(); } catch (err) { toast('Couldn’t change notifications'); }
+    fillPush(box); render();
+  };
+}
+// A one-time nudge at the top of the list.
+async function pushNudge() {
+  const el = $('#nudge');
+  if (pref('nudged', '') || (await pushState()) !== 'off') { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="card nudge"><h4>🔔 Know when the list changes?</h4><p>Get a notification when someone adds things or finishes the shop.</p>
+    <div style="display:flex;gap:8px"><button class="btn primary sm" data-n="on">Turn on</button><button class="btn sm ghost" data-n="no">Not now</button></div></div>`;
+  el.onclick = async e => {
+    const b = e.target.closest('[data-n]'); if (!b) return;
+    setPref('nudged', '1'); el.innerHTML = '';
+    if (b.dataset.n === 'on') { try { await pushOn(); } catch (err) { toast('Couldn’t turn on notifications'); } }
+  };
+}
+
+/* ---------- settings ---------- */
+function openSettings() {
+  const t = themePref();
+  const orderHtml = () => { const o = aisleOrder(); return o.map((k, i) => `<div><span>${AISLE[k].e} ${esc(AISLE[k].n)}</span><button data-mv="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="Move up">▲</button><button data-mv="${i}" data-d="1" ${i < o.length - 1 ? '' : 'disabled'} aria-label="Move down">▼</button></div>`).join(''); };
+  const acct = Sync.isLocal() ? '<p class="muted">Sharing isn’t set up yet, so this list is saved on this phone only.</p>'
+    : `<p class="muted">Signed in as ${esc(userEmail || '')}. Changes show on every phone signed in to this login.</p><button class="btn ghost" id="sOut">Sign out</button>`;
+  openSheet('Settings', `
+    <div class="field"><label for="sName">Your name</label><input class="inp" id="sName" value="${esc(myName())}" placeholder="Shows who added each item" maxlength="20"></div>
+    <div class="field"><span class="flabel">Look</span><div class="seg" id="sTheme">${[['auto', '📱 Auto'], ['light', '☀️ Light'], ['dark', '🌙 Dark']].map(([k, n]) => `<button data-t="${k}" class="${k === t ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+    <div class="field"><span class="flabel">Notifications</span><div id="sPush"><p class="muted">Checking…</p></div></div>
+    <label class="switch"><input type="checkbox" id="sWake" ${pref('wake', '1') === '1' ? 'checked' : ''}> Keep the screen on while shopping</label>
+    <div class="field"><span class="flabel">Aisle order</span><p class="muted" style="margin:0 0 8px">Put the aisles in the order you walk through your store. This is shared with everyone.</p><div class="order" id="sOrder">${orderHtml()}</div>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm ghost" id="sReset">Reset order</button></div></div>
+    <div class="field"><span class="flabel">Usuals</span><p class="muted" style="margin:0 0 8px">The app remembers what you add so you can add it again with one tap.</p><button class="btn sm ghost" id="sForget">Forget all usuals</button></div>
+    <div class="field"><span class="flabel">Account</span>${acct}</div>
+  `, sh => {
+    sh.querySelector('#sName').addEventListener('input', e => setPref('name', e.target.value.trim()));
+    fillPush(sh.querySelector('#sPush'));
+    sh.querySelector('#sTheme').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; setTheme(b.dataset.t); sh.querySelectorAll('#sTheme button').forEach(x => x.classList.toggle('on', x === b)); });
+    sh.querySelector('#sWake').addEventListener('change', e => { setPref('wake', e.target.checked ? '1' : '0'); keepAwake(); });
+    sh.querySelector('#sOrder').addEventListener('click', e => {
+      const b = e.target.closest('[data-mv]'); if (!b) return;
+      const o = aisleOrder(), i = +b.dataset.mv, j = i + +b.dataset.d;
+      [o[i], o[j]] = [o[j], o[i]];
+      Sync.set('meta/aisles', { order: o });
+      sh.querySelector('#sOrder').innerHTML = orderHtml();
+    });
+    sh.querySelector('#sReset').addEventListener('click', () => { Sync.set('meta/aisles', { order: AISLES.map(a => a.k) }); sh.querySelector('#sOrder').innerHTML = orderHtml(); });
+    sh.querySelector('#sForget').addEventListener('click', () => {
+      const all = usuals(); if (!all.length) return;
+      Sync.setMany(all.map(u => ['usual/' + u.s, null]));
+      toast('Forgot your usuals', () => Sync.setMany(all.map(u => ['usual/' + u.s, u])));
+    });
+    const out = sh.querySelector('#sOut');
+    if (out) out.addEventListener('click', async () => { closeSheet(); await Sync.logOut(); });
+  });
+}
+
+/* ---------- Google Calendar ---------- */
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const BYDAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+const pad = n => String(n).padStart(2, '0');
+const stamp = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+const isoDay = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Australia/Sydney';
+const appUrl = () => location.origin + location.pathname;
+function listText(max = 1400) {
+  const order = aisleOrder(), todo = items().filter(i => !i.done);
+  let out = '';
+  for (const k of order) {
+    const here = todo.filter(i => (AISLE[i.aisle] ? i.aisle : 'other') === k); if (!here.length) continue;
+    out += `\n${AISLE[k].n}\n` + here.map(i => `• ${i.name}${i.qty ? ' (' + i.qty + ')' : ''}${i.note ? ' – ' + i.note : ''}`).join('\n') + '\n';
+  }
+  out = out.trim();
+  return out.length > max ? out.slice(0, max).replace(/\n[^\n]*$/, '') + '\n…and more in the app' : out;
+}
+function gcalLink({ title, start, mins, details, recur }) {
+  const end = new Date(start.getTime() + mins * 60000);
+  const p = new URLSearchParams({ action: 'TEMPLATE', text: title, dates: stamp(start) + '/' + stamp(end), ctz: tz, details });
+  if (recur) p.set('recur', recur);
+  return 'https://calendar.google.com/calendar/render?' + p.toString();
+}
+function openCalendar() {
+  const sd = Sync.get('meta/shopday') || { day: 6, time: '09:00' };
+  const next = new Date(); next.setDate(next.getDate() + ((sd.day - next.getDay() + 7) % 7));
+  openSheet('Plan a shop', `
+    <div class="card">
+      <h4>🛒 Add a shop to Google Calendar</h4>
+      <p>Opens Google Calendar with today’s list in the event, so it’s handy at the shops.</p>
+      <div class="two">
+        <div class="field"><label for="cDate">Day</label><input class="inp" type="date" id="cDate" value="${isoDay(next)}"></div>
+        <div class="field"><label for="cTime">Time</label><input class="inp" type="time" id="cTime" value="${esc(sd.time)}"></div>
+      </div>
+      <button class="btn primary wide" id="cOnce">Add to Google Calendar</button>
+    </div>
+    <div class="card">
+      <h4>🔁 Weekly shop-day reminder</h4>
+      <p>A repeating event with a link back to this list, so you remember to check it before you go.</p>
+      <div class="two">
+        <div class="field"><label for="wDay">Every</label><select class="inp" id="wDay">${DAYS.map((d, i) => `<option value="${i}" ${i === sd.day ? 'selected' : ''}>${d}</option>`).join('')}</select></div>
+        <div class="field"><label for="wTime">At</label><input class="inp" type="time" id="wTime" value="${esc(sd.time)}"></div>
+      </div>
+      <button class="btn primary wide" id="cWeekly">Add weekly reminder</button>
+    </div>
+    <div class="card">
+      <h4>📤 Send the list</h4>
+      <p>Share it as a message, or copy it to paste anywhere.</p>
+      <button class="btn wide" id="cShare">Share list</button>
+    </div>`, sh => {
+    const at = (dateStr, timeStr) => { const [y, m, d] = dateStr.split('-').map(Number), [h, mi] = (timeStr || '09:00').split(':').map(Number); return new Date(y, m - 1, d, h, mi); };
+    sh.querySelector('#cOnce').addEventListener('click', () => {
+      const start = at(sh.querySelector('#cDate').value || isoDay(new Date()), sh.querySelector('#cTime').value);
+      const list = listText();
+      window.open(gcalLink({ title: '🛒 Grocery shop', start, mins: 60, details: (list ? 'Shopping list:\n\n' + list + '\n\n' : '') + 'Live list: ' + appUrl() }), '_blank', 'noopener');
+    });
+    sh.querySelector('#cWeekly').addEventListener('click', () => {
+      const day = +sh.querySelector('#wDay').value, time = sh.querySelector('#wTime').value || '09:00';
+      Sync.set('meta/shopday', { day, time });
+      const d = new Date(); d.setDate(d.getDate() + ((day - d.getDay() + 7) % 7));
+      const start = at(isoDay(d), time);
+      window.open(gcalLink({ title: '🛒 Shopping day', start, mins: 60, recur: 'RRULE:FREQ=WEEKLY;BYDAY=' + BYDAY[day], details: 'Check the shopping list before you go: ' + appUrl() }), '_blank', 'noopener');
+    });
+    sh.querySelector('#cShare').addEventListener('click', async () => {
+      const text = listText(4000) || 'The shopping list is empty.';
+      if (navigator.share) { try { await navigator.share({ title: 'Shopping Buddy', text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      try { await navigator.clipboard.writeText(text); toast('List copied'); } catch (e) { toast('Couldn’t copy the list'); }
+    });
+  });
+}
+
+/* ---------- screen on while shopping ---------- */
+let lock = null;
+async function keepAwake() {
+  const want = pref('wake', '1') === '1' && document.visibilityState === 'visible' && items().some(i => i.done) && items().some(i => !i.done);
+  try {
+    if (want && !lock && navigator.wakeLock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); }
+    else if (!want && lock) { await lock.release(); lock = null; }
+  } catch (e) { lock = null; }
+}
+document.addEventListener('visibilitychange', keepAwake);
+
+/* ---------- toast ---------- */
+let toastTimer, undoFn = null;
+function toast(msg, undo) {
+  $('#toastMsg').textContent = msg; undoFn = undo || null;
+  $('#toastUndo').hidden = !undo;
+  $('#toast').classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('#toast').classList.remove('show'); undoFn = null; }, undo ? 5000 : 2200);
+}
+$('#toastUndo').addEventListener('click', () => { const f = undoFn; undoFn = null; $('#toast').classList.remove('show'); f && f(); });
+
+/* ---------- theme ---------- */
+const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+function themePref() { return pref('theme', 'auto'); }
+function applyTheme() {
+  const t = themePref(), dark = t === 'dark' || (t === 'auto' && darkMQ.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('#themeColor').content = dark ? '#141716' : '#f6f7f4';
+  $('#themeBtn').textContent = dark ? '☀️' : '🌙';
+}
+function setTheme(t) { setPref('theme', t); applyTheme(); }
+darkMQ.addEventListener('change', applyTheme);
+$('#themeBtn').addEventListener('click', () => { const dark = document.documentElement.dataset.theme === 'dark'; setTheme(dark ? 'light' : 'dark'); });
+$('#setBtn').addEventListener('click', openSettings);
+$('#calBtn').addEventListener('click', openCalendar);
+applyTheme();
+addEventListener('online', render); addEventListener('offline', render);
+
+/* ---------- start ---------- */
+let userEmail = null;
+Sync.init(err => toast(err.code === 'invalid_argument' ? 'Not allowed to save: try signing in again' : 'Couldn’t save a change'));
+Sync.listen(render);
+if (!Sync.isLocal()) {
+  Sync.onUser(u => {
+    userEmail = u && u.email;
+    $('#login').classList.toggle('show', !u);
+    if (u) setTimeout(pushNudge, 1500);
+  });
+  $('#loginForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target; $('#loginErr').textContent = '';
+    Sync.signIn(f.elements.email.value.trim(), f.elements.password.value).catch(err => {
+      $('#loginErr').textContent = err.code === 'invalid-credential' ? 'That email or password isn’t right.'
+        : err.code === 'network' ? 'No connection. Try again when you’re online.' : err.code === 'too-many-requests' ? 'Too many tries. Wait a minute.' : 'Couldn’t sign in.';
+    });
+  });
+}
+if (!myName()) setTimeout(() => { if (!$('#login').classList.contains('show')) toast('Tip: add your name in ⚙️ Settings'); }, 1200);
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+window.__sl = { sendNote, queueNote, pushNudge, Sync, addItem, render, openEdit, openWeek, openSettings, openCalendar, listText };
+</script>
+</body>
+</html>
