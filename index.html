@@ -177,6 +177,9 @@ header>div:nth-child(2){min-width:0}
 .bars .amt{font-size:10.5px;margin-bottom:3px;color:var(--ink)}
 .bars .budget{position:relative}
 #toast{bottom:calc(env(safe-area-inset-bottom) + 84px)}
+#updBar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);max-width:536px;margin:0 auto;z-index:35;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 16px;font-weight:700;font-size:14.5px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#updBar span{flex:1}
+#updBar .btn{background:var(--accent);color:var(--accent-ink)}
 #toast{white-space:nowrap;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:14px;font-weight:700;font-size:14.5px;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:92vw;display:flex;align-items:center;gap:12px}
 #toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
 #toast button{border:0;background:none;color:var(--accent);font-weight:900;padding:2px 4px}
@@ -952,6 +955,34 @@ async function scanned(code) {
     sh.querySelector('#bcAgain').addEventListener('click', () => go(true));
   });
 }
+
+/* ---------- app updates ---------- */
+// Bump APP_VERSION together with version.json (and CACHE in sw.js) for every release.
+const APP_VERSION = 5;
+let updateShown = false;
+async function checkUpdate() {
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (j.v > APP_VERSION && !updateShown) {
+      updateShown = true;
+      const el = document.createElement('div');
+      el.id = 'updBar';
+      el.innerHTML = `<span>✨ Shopping Buddy has been updated</span><button class="btn sm">Reload</button>`;
+      el.querySelector('button').onclick = async () => { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update().catch(() => {}); location.reload(); };
+      document.body.appendChild(el);
+    }
+    // First open after an update: say what's new, once.
+    const seen = +pref('seenVersion', '0');
+    if (j.v === APP_VERSION && seen < APP_VERSION) {
+      setPref('seenVersion', String(APP_VERSION));
+      if ((seen || usuals().length) && j.notes && j.notes.length) openSheet('What’s new ✨', `<div class="card">${j.notes.map(n => `<p style="color:var(--ink);margin:6px 0">${esc(n)}</p>`).join('')}</div><button class="btn primary wide" data-close>Got it</button>`);
+    }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
+setTimeout(checkUpdate, 2500);
 
 /* ---------- settings ---------- */
 function openSettings() {
