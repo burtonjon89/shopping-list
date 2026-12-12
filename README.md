@@ -17,6 +17,7 @@ Live at https://burtonjon89.github.io/shopping-list/ (GitHub Pages from `main`, 
 - 🛒 **I'm at the shops**: tells the other phones, and things added from home while you shop show up marked NEW (their notification comes after 3 seconds instead of 20).
 - 💰 **Spend**: after "Done" at the shops, type the receipt total. Shows this week against an optional weekly budget, this month, and the last 8 weeks.
 - 📷 Item photos (shrunk on the phone, kept per item name so they come back every week) and 🏷️ "only if on special" (type "nut butter if on special", or tick it on the item; remembered for next time).
+- 📷 Barcode scan (Chrome on Android's built-in reader): looks the product up in the family's past scans, then [Open Food Facts](https://world.openfoodfacts.org); names you fix are remembered (`barcode/<code>`). You can also type the number.
 - Light / Dark / match phone. Keeps the screen on while you're mid-shop.
 
 ## Files
@@ -66,7 +67,20 @@ alter table public.push_subs enable row level security;
 grant select, insert, update, delete on public.push_subs to authenticated;
 create policy "family subs" on public.push_subs for all to authenticated using (true) with check (true);
 
-create table public.push_keys (id int primary key, public_key text not null, private_key text not null);
+create table public.push_keys (id int primary key, public_key text not null, private_key text not null,
+  release_token text not null default gen_random_uuid()::text);
 alter table public.push_keys enable row level security;
 revoke all on public.push_keys from anon, authenticated;
+```
+
+### Releasing an update
+1. Bump `APP_VERSION` in `index.html`, `v` (and the notes) in `version.json`, and `CACHE` in `sw.js`.
+2. Merge to `main`. Open apps show an "updated, Reload" bar; the first open after updating shows What's new.
+3. Optional push to every phone (needs the `pg_net` extension), run in the Supabase SQL editor:
+```sql
+select net.http_post(
+  url := 'https://mjkezdkerunupkzxwycq.supabase.co/functions/v1/shop-notify',
+  body := jsonb_build_object('title', '✨ Shopping Buddy updated', 'body', 'New: barcode scanning. Open the app to get it.'),
+  headers := jsonb_build_object('Content-Type', 'application/json',
+    'x-release-token', (select release_token from public.push_keys where id = 1)));
 ```

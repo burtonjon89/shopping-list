@@ -35,6 +35,17 @@ Deno.serve(async req => {
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
   const auth = req.headers.get('Authorization') ?? '';
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+
+  // "New version" announcements come from the database (pg_net), carrying the release token
+  // kept next to the keys: they go to every phone.
+  const rel = req.headers.get('x-release-token');
+  if (rel) {
+    try { await setKeys(sb); } catch (e) { return json({ error: String(e) }, 500); }
+    const { data: k } = await sb.from('push_keys').select('release_token').eq('id', 1).single();
+    if (!k?.release_token || rel !== k.release_token) return json({ error: 'bad token' }, 401);
+    const { title, body } = await req.json().catch(() => ({}));
+    return json({ sent: await sendAll(sb, { title: title || '✨ Shopping Buddy updated', body: body || 'Open the app to get the new version.', tag: 'update' }, null) });
+  }
   const token = auth.replace(/^Bearer /, '');
   const { data: { user } } = token ? await sb.auth.getUser(token) : { data: { user: null } };
   if (!user) return json({ error: 'sign in first' }, 401);
@@ -43,17 +54,19 @@ Deno.serve(async req => {
   const { title, body, device, tag, action } = await req.json().catch(() => ({}));
   if (action === 'key') return json({ key: publicKey });
   if (!title) return json({ error: 'title needed' }, 400);
-  const { data: subs, error } = await sb.from('push_subs').select('endpoint,sub,device');
-  if (error) return json({ error: error.message }, 500);
+  return json({ sent: await sendAll(sb, { title, body, tag: tag || 'shop' }, device) });
+});
 
-  const payload = JSON.stringify({ title: String(title).slice(0, 80), body: String(body ?? '').slice(0, 240), tag: tag || 'shop' });
+async function sendAll(sb: ReturnType<typeof createClient>, msg: { title: string; body?: string; tag: string }, skipDevice: string | null) {
+  const { data: subs } = await sb.from('push_subs').select('endpoint,sub,device');
+  const payload = JSON.stringify({ title: String(msg.title).slice(0, 80), body: String(msg.body ?? '').slice(0, 240), tag: msg.tag });
   let sent = 0;
-  await Promise.all((subs ?? []).filter(s => s.device !== device).map(async s => {
+  await Promise.all((subs ?? []).filter(s => !skipDevice || s.device !== skipDevice).map(async s => {
     try { await webpush.sendNotification(s.sub, payload, { TTL: 6 * 3600, urgency: 'normal' }); sent++; }
     catch (e) {
       const code = (e as { statusCode?: number }).statusCode;
       if (code === 404 || code === 410) await sb.from('push_subs').delete().eq('endpoint', s.endpoint);   // phone unsubscribed
     }
   }));
-  return json({ sent });
-});
+  return sent;
+}
