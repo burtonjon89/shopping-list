@@ -13,7 +13,7 @@ Live at https://burtonjon89.github.io/shopping-list/ (GitHub Pages from `main`, 
 - **Start next week's list** offers your ⭐ staples and the regulars that are due again, based on how often you buy them.
 - 📅 opens Google Calendar with a shop event (the list goes in the event) or a weekly shop-day reminder. No Google sign-in is needed.
 - 🔔 Push notifications: when someone adds things (one message per burst, e.g. "Jon added Milk, Bread and 3 more") or finishes the shop. Turn on per phone in ⚙️ Settings. iPhones need the app added to the Home Screen first.
-- 🍽️ **Meals**: plan the week's dinners from a shared recipe book (18 starter dinners, edit or add your own), then add all the ingredients in one go. Pantry basics start unticked and the same ingredient from two dinners is merged.
+- 🍽️ **Meals**: plan the week's dinners from a shared recipe book (25 starter dinners, including 7 high-protein homemade ones; edit or add your own), then add all the ingredients in one go. Pantry basics start unticked and the same ingredient from two dinners is merged.
 - 🛒 **I'm at the shops**: tells the other phones, and things added from home while you shop show up marked NEW (their notification comes after 3 seconds instead of 20).
 - 💰 **Spend**: after "Done" at the shops, type the receipt total. Shows this week against an optional weekly budget, this month, and the last 8 weeks.
 - 📷 Item photos (shrunk on the phone, kept per item name so they come back every week) and 🏷️ "only if on special" (type "nut butter if on special", or tick it on the item; remembered for next time).
@@ -30,7 +30,7 @@ Live at https://burtonjon89.github.io/shopping-list/ (GitHub Pages from `main`, 
 ## Data
 One table, `shop_docs` (path primary key, `data` jsonb). Paths: `items/<id>`, `usual/<slug>` (things you've bought before,
 with dates and staple/special flags), `photo/<slug>`, `recipe/<id>`, `plan/<yyyy-mm-dd>`, `spend/<id>`, `meta/aisles`,
-`meta/shopday`, `meta/shopping`, `meta/budget`, `meta/recipes`. It sits in the Baby Tracker's Supabase project and uses the same
+`meta/shopday`, `meta/shopping`, `meta/budget`, `meta/recipes` ({seeded, v}: bump RECIPES_V in recipes.js to add new starter recipes to phones that already have recipes). It sits in the Baby Tracker's Supabase project and uses the same
 family login:
 
 ```sql

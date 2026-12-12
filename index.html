@@ -250,7 +250,7 @@ header>div:nth-child(2){min-width:0}
 <script type="module">
 import * as Sync from './sync.js';
 import { AISLES, AISLE, guessAisle, parseItem, slug } from './aisles.js';
-import { STARTER_RECIPES, PANTRY } from './recipes.js';
+import { STARTER_RECIPES, HOME_RECIPES, RECIPES_V, PANTRY } from './recipes.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -693,10 +693,18 @@ let weekOff = 0;
 const recipes = () => Sync.all('recipe').sort((a, b) => a.n.localeCompare(b.n));
 const monday = off => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + off * 7); return d; };
 const dayFmt = (d, o) => d.toLocaleDateString('en-AU', o);
+const recipeDoc = r => ['recipe/r-' + slug(r.n), { id: 'r-' + slug(r.n), n: r.n, e: r.e, i: r.i }];
 function seedRecipes() {
-  if (Sync.get('meta/recipes') || recipes().length) return;
+  const meta = Sync.get('meta/recipes');
+  if (meta && (meta.v || 1) >= RECIPES_V) return;
   if (!Sync.isLocal() && !Sync.connected()) return;   // wait until we've seen the server's copy
-  Sync.setMany([...STARTER_RECIPES.map(r => ['recipe/r-' + slug(r.n), { id: 'r-' + slug(r.n), n: r.n, e: r.e, i: r.i }]), ['meta/recipes', { seeded: Date.now() }]]);
+  if (!meta && !recipes().length) {
+    Sync.setMany([...[...STARTER_RECIPES, ...HOME_RECIPES].map(recipeDoc), ['meta/recipes', { seeded: Date.now(), v: RECIPES_V }]]);
+    return;
+  }
+  // Already set up: add only the newer recipes, once, and leave the family's own edits alone.
+  const add = HOME_RECIPES.filter(r => !Sync.get('recipe/r-' + slug(r.n))).map(recipeDoc);
+  Sync.setMany([...add, ['meta/recipes', { ...(meta || {}), seeded: (meta && meta.seeded) || Date.now(), v: RECIPES_V }]]);
 }
 function renderMeals() {
   seedRecipes();
@@ -958,7 +966,7 @@ async function scanned(code) {
 
 /* ---------- app updates ---------- */
 // Bump APP_VERSION together with version.json (and CACHE in sw.js) for every release.
-const APP_VERSION = 5;
+const APP_VERSION = 6;
 let updateShown = false;
 async function checkUpdate() {
   try {
