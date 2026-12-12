@@ -88,7 +88,6 @@ header>div:nth-child(2){min-width:0}
 .btn.ghost{background:transparent;border:1.5px solid var(--line)}
 .btn.sm{padding:6px 12px;font-size:14px}
 .btn.wide{width:100%;padding:13px}
-a.btn{display:block;text-align:center;text-decoration:none;color:var(--ink);box-sizing:border-box}
 /* sheets */
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:20;display:none}
 #scrim.show{display:block}
@@ -135,8 +134,6 @@ a.btn{display:block;text-align:center;text-decoration:none;color:var(--ink);box-
 #tabs button.on span{filter:none;opacity:1}
 .tag{display:inline-block;margin-left:6px;font-size:12px;font-weight:800;border-radius:7px;padding:1px 7px;vertical-align:2px}
 .tag.sp{background:#fff1d6;color:#8a5a00}
-.woo{display:grid;place-items:center;width:40px;height:40px;margin-right:6px;border-radius:12px;background:#fff1d6;text-decoration:none;font-size:18px;flex:none;align-self:center}
-[data-theme=dark] .woo{background:#3a3018}
 [data-theme=dark] .tag.sp{background:#3a3018;color:#f3d27a}
 .tag.new{background:var(--accent);color:var(--accent-ink)}
 .row.new{background:color-mix(in srgb,var(--accent-soft) 60%,transparent)}
@@ -313,9 +310,6 @@ function flash(id) { const el = document.querySelector(`[data-id="${id}"]`); if 
 const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
 
 const photoOf = name => (Sync.get('photo/' + slug(name)) || {}).data;
-// Woolworths has no public API and blocks server lookups, so we link to its own search instead.
-// On a phone with the Woolworths app installed, Android offers to open it there.
-const wooUrl = name => 'https://www.woolworths.com.au/shop/search/products?searchTerm=' + encodeURIComponent(name);
 function rowHtml(it) {
   const meta = [it.note, it.done ? (it.doneBy && it.doneBy !== myName() ? 'got by ' + it.doneBy : '') : (it.by && it.by !== myName() ? 'added by ' + it.by : '')].filter(Boolean).join(' · ');
   const sh = shopping(), isNew = !it.done && sh && sh.device === deviceId && it.at > sh.at && it.by !== myName();
@@ -323,7 +317,6 @@ function rowHtml(it) {
   return `<div class="row${it.done ? ' done' : ''}${isNew ? ' new' : ''}" data-id="${it.id}">
     <button class="tick" data-act="tick" aria-label="${it.done ? 'Put back on the list' : 'Got it'}: ${esc(it.name)}"><i>✓</i></button>
     <button class="body" data-act="edit"><div class="nm">${esc(it.name)}${it.qty ? `<span class="qty">${esc(it.qty)}</span>` : ''}${isNew ? '<span class="tag new">NEW</span>' : ''}${it.special ? '<span class="tag sp">🏷️ only if on special</span>' : ''}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}</button>
-    ${it.special && !it.done ? `<a class="woo" href="${wooUrl(it.name)}" target="_blank" rel="noopener" aria-label="Check if ${esc(it.name)} is on special at Woolworths">🔎</a>` : ''}
     ${ph ? `<button class="thumb" data-act="photo" aria-label="Photo of ${esc(it.name)}"><img src="${ph}" alt=""></button>` : ''}
   </div>`;
 }
@@ -437,7 +430,6 @@ function openEdit(it) {
         <div class="field"><label for="eNote">Note</label><input class="inp" id="eNote" value="${esc(it.note)}" placeholder="e.g. the big one"></div>
       </div>
       <label class="switch"><input type="checkbox" id="eSpecial" ${it.special ? 'checked' : ''}> 🏷️ Only buy it if it’s on special</label>
-      <a class="btn ghost wide" id="eWoo" href="${wooUrl(it.name)}" target="_blank" rel="noopener" style="margin:4px 0 10px">🔎 Check price &amp; specials at Woolworths</a>
       <label class="switch"><input type="checkbox" id="eStaple" ${(Sync.get('usual/' + slug(it.name)) || {}).staple ? 'checked' : ''}> ⭐ Staple: always suggest it for a new week</label>
       <div class="field"><span class="flabel">Photo</span><div class="photoBox" id="ePhoto"></div>
         <input type="file" accept="image/*" capture="environment" id="eFile" hidden></div>
@@ -447,7 +439,6 @@ function openEdit(it) {
       <button class="btn danger wide" type="button" id="eDel">Remove from list</button>
       <p class="muted" style="text-align:center">${it.by ? 'Added by ' + esc(it.by) + ', ' : 'Added '}${ago(it.at)}</p>
     </form>`, sh => {
-    sh.querySelector('#eName').addEventListener('input', e => { sh.querySelector('#eWoo').href = wooUrl(e.target.value.trim() || it.name); });
     const pbox = sh.querySelector('#ePhoto');
     const drawPhoto = () => {
       const ph = photoOf(sh.querySelector('#eName').value.trim() || it.name);
