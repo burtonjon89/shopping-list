@@ -68,7 +68,7 @@ header>div:nth-child(2){min-width:0}
 .row.done .tick i,.row.ticking .tick i{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .row .body{flex:1;min-width:0;padding:9px 0;border:0;background:none;text-align:left}
 .row .nm{font-size:17px;font-weight:600;line-height:1.25;word-break:break-word}
-.row .qty{display:inline-block;margin-left:6px;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:13px;border-radius:7px;padding:1px 7px;vertical-align:2px}
+.qty{display:inline-block;margin-left:6px;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:13px;border-radius:7px;padding:1px 7px;vertical-align:2px}
 .row .meta{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:1px}
 .row.done .nm,.row.ticking .nm{text-decoration:line-through;color:var(--muted)}
 .row.ticking{transition:opacity .35s .15s;opacity:.4}
@@ -125,6 +125,57 @@ header>div:nth-child(2){min-width:0}
 .wk small{display:block;color:var(--muted);font-weight:500;font-size:12.5px}
 .star{border:0;background:none;font-size:20px;width:38px;height:38px;color:var(--muted)}
 .muted{color:var(--muted);font-size:13.5px;line-height:1.4}
+#app{padding-bottom:calc(env(safe-area-inset-bottom) + 90px)}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;gap:4px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 10px calc(env(safe-area-inset-bottom) + 6px)}
+#tabs button{flex:1;max-width:180px;border:0;background:none;border-radius:12px;padding:5px 0 6px;font-size:12.5px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px}
+#tabs button span{font-size:21px;filter:grayscale(.7);opacity:.75}
+#tabs button.on{color:var(--accent);background:var(--accent-soft)}
+#tabs button.on span{filter:none;opacity:1}
+.tag{display:inline-block;margin-left:6px;font-size:12px;font-weight:800;border-radius:7px;padding:1px 7px;vertical-align:2px}
+.tag.sp{background:#fff1d6;color:#8a5a00}
+[data-theme=dark] .tag.sp{background:#3a3018;color:#f3d27a}
+.tag.new{background:var(--accent);color:var(--accent-ink)}
+.row.new{background:color-mix(in srgb,var(--accent-soft) 60%,transparent)}
+.thumb{flex:none;width:44px;height:44px;border-radius:10px;border:0;padding:0;overflow:hidden;background:var(--soft)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.photoBox{display:flex;align-items:center;gap:12px}
+.photoBox img{width:84px;height:84px;object-fit:cover;border-radius:12px}
+#shopBar .bar{display:flex;align-items:center;gap:10px;border-radius:14px;padding:10px 12px;margin:2px 0 6px;font-weight:700;font-size:14.5px}
+#shopBar .bar.go{background:var(--card);box-shadow:var(--shadow)}
+#shopBar .bar.live{background:var(--accent);color:var(--accent-ink)}
+#shopBar .bar .t{flex:1;min-width:0}
+#shopBar .bar small{display:block;font-weight:500;opacity:.85;font-size:12.5px}
+#shopBar .bar.live .btn{background:rgba(255,255,255,.22);color:inherit}
+[data-theme=dark] #shopBar .bar.live .btn{background:rgba(0,0,0,.18)}
+.wkhead{display:flex;align-items:center;gap:8px;margin:6px 0 10px}
+.wkhead h2{flex:1;text-align:center;margin:0;font-size:17px}
+.day{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:10px 14px;border-top:1px solid var(--line);min-height:56px}
+.day:first-child{border-top:0}
+.day .dn{width:46px;flex:none;font-weight:800;font-size:13px;color:var(--muted);text-transform:uppercase;line-height:1.15}
+.day .dn b{display:block;font-size:19px;color:var(--ink)}
+.day.today .dn,.day.today .dn b{color:var(--accent)}
+.day .ml{flex:1;font-weight:600;font-size:16px}
+.day .ml.none{color:var(--muted);font-weight:500}
+.day .ok{font-size:12px;color:var(--accent);font-weight:800}
+.rlist button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:11px 14px;border-top:1px solid var(--line);font-size:16px;font-weight:600}
+.rlist button:first-child{border-top:0}
+.rlist small{display:block;color:var(--muted);font-weight:500;font-size:12.5px}
+.rlist .em{font-size:24px;width:30px;text-align:center}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.stat .card{margin:0}
+.stat .v{font-size:24px;font-weight:900}
+.stat .l{font-size:12.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.meter{height:10px;border-radius:6px;background:var(--soft);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.meter.over i{background:var(--danger)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:16px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;font-weight:700;color:var(--muted)}
+.bars .col{height:92px;width:100%;display:flex;align-items:flex-end}
+.bars i{display:block;width:100%;background:var(--accent);border-radius:6px 6px 2px 2px;min-height:2px;opacity:.85}
+.bars div.cur i{opacity:1}
+.bars .amt{font-size:10.5px;margin-bottom:3px;color:var(--ink)}
+.bars .budget{position:relative}
+#toast{bottom:calc(env(safe-area-inset-bottom) + 84px)}
 #toast{white-space:nowrap;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:14px;font-weight:700;font-size:14.5px;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:92vw;display:flex;align-items:center;gap:12px}
 #toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
 #toast button{border:0;background:none;color:var(--accent);font-weight:900;padding:2px 4px}
@@ -153,6 +204,8 @@ header>div:nth-child(2){min-width:0}
       <button class="iconbtn" id="setBtn" aria-label="Settings">⚙️</button>
     </div>
   </header>
+  <main id="tab-list">
+  <div id="shopBar"></div>
   <div id="addWrap">
     <form id="addForm" autocomplete="off">
       <input id="addInput" placeholder="Add an item, e.g. 2 milk" enterkeyhint="done" autocapitalize="sentences" aria-label="Add an item">
@@ -162,7 +215,15 @@ header>div:nth-child(2){min-width:0}
   </div>
   <div id="nudge"></div>
   <div id="list"></div>
+  </main>
+  <main id="tab-meals" hidden></main>
+  <main id="tab-spend" hidden></main>
 </div>
+<nav id="tabs">
+  <button data-tab="list" class="on"><span>🛒</span>List</button>
+  <button data-tab="meals"><span>🍽️</span>Meals</button>
+  <button data-tab="spend"><span>💰</span>Spend</button>
+</nav>
 
 <div id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="toast"><span id="toastMsg"></span><button id="toastUndo" hidden>Undo</button></div>
@@ -184,6 +245,7 @@ header>div:nth-child(2){min-width:0}
 <script type="module">
 import * as Sync from './sync.js';
 import { AISLES, AISLE, guessAisle, parseItem, slug } from './aisles.js';
+import { STARTER_RECIPES, PANTRY } from './recipes.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -207,10 +269,13 @@ function remember(it) {
   // dates: one per shop (adds within 3 days count as the same shop), so we can tell staples from one-offs
   const now = Date.now(), dates = (u.dates || []).slice(-9);
   if (!dates.length || now - dates[dates.length - 1] > 3 * 864e5) dates.push(now);
-  Sync.set('usual/' + s, { ...u, name: it.name, aisle: it.aisle, n: (u.n || 0) + 1, last: now, dates });
+  Sync.set('usual/' + s, { ...u, name: it.name, aisle: it.aisle, n: (u.n || 0) + 1, last: now, dates, special: !!it.special });
 }
+const SPECIAL_RE = /\s*(?:\((?:only\s+)?(?:if\s+)?on\s+special\)|\b(?:only\s+)?(?:if\s+)?on\s+special\b|\(special\))\s*/i;
 function addItem(raw, opts = {}) {
-  const { name, qty } = parseItem(raw);
+  let special = !!opts.special;
+  if (SPECIAL_RE.test(raw)) { special = true; raw = raw.replace(SPECIAL_RE, ' ').trim(); }
+  const parsed = parseItem(raw), name = parsed.name, qty = opts.qty || parsed.qty;
   if (!name) return;
   const s = slug(name);
   const same = items().find(i => slug(i.name) === s);
@@ -221,8 +286,9 @@ function addItem(raw, opts = {}) {
   }
   const remembered = Sync.get('usual/' + s);
   const it = same
-    ? { ...same, done: false, doneAt: null, doneBy: null, qty: qty || same.qty, at: Date.now(), by: myName() }
-    : { id: uid(), name, qty, note: '', aisle: opts.aisle || (remembered && remembered.aisle) || guessAisle(name), done: false, at: Date.now(), by: myName() };
+    ? { ...same, done: false, doneAt: null, doneBy: null, qty: qty || same.qty, note: opts.note ?? same.note, at: Date.now(), by: myName() }
+    : { id: uid(), name, qty, note: opts.note || '', aisle: opts.aisle || (remembered && remembered.aisle) || guessAisle(name), done: false, at: Date.now(), by: myName() };
+  it.special = special || !!(remembered && remembered.special);
   Sync.set('items/' + it.id, it);
   remember(it);
   queueNote('add', it.name);
@@ -238,11 +304,15 @@ function flashLater(id) { flashId = id; }
 function flash(id) { const el = document.querySelector(`[data-id="${id}"]`); if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
 const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
 
+const photoOf = name => (Sync.get('photo/' + slug(name)) || {}).data;
 function rowHtml(it) {
   const meta = [it.note, it.done ? (it.doneBy && it.doneBy !== myName() ? 'got by ' + it.doneBy : '') : (it.by && it.by !== myName() ? 'added by ' + it.by : '')].filter(Boolean).join(' · ');
-  return `<div class="row${it.done ? ' done' : ''}" data-id="${it.id}">
+  const sh = shopping(), isNew = !it.done && sh && sh.device === deviceId && it.at > sh.at && it.by !== myName();
+  const ph = photoOf(it.name);
+  return `<div class="row${it.done ? ' done' : ''}${isNew ? ' new' : ''}" data-id="${it.id}">
     <button class="tick" data-act="tick" aria-label="${it.done ? 'Put back on the list' : 'Got it'}: ${esc(it.name)}"><i>✓</i></button>
-    <button class="body" data-act="edit"><div class="nm">${esc(it.name)}${it.qty ? `<span class="qty">${esc(it.qty)}</span>` : ''}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}</button>
+    <button class="body" data-act="edit"><div class="nm">${esc(it.name)}${it.qty ? `<span class="qty">${esc(it.qty)}</span>` : ''}${isNew ? '<span class="tag new">NEW</span>' : ''}${it.special ? '<span class="tag sp">🏷️ only if on special</span>' : ''}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}</button>
+    ${ph ? `<button class="thumb" data-act="photo" aria-label="Photo of ${esc(it.name)}"><img src="${ph}" alt=""></button>` : ''}
   </div>`;
 }
 function render() {
@@ -260,6 +330,9 @@ function render() {
   if (todo.length) html += `<div style="text-align:center;margin-top:18px"><button class="btn sm ghost" data-act="week">🗓️ Add staples &amp; regulars</button></div>`;
   if (got.length) html += `<section id="trolley"><div class="head"><h2>🛒 In the trolley · ${got.length}</h2><button class="btn sm" data-act="clear">Clear</button></div><div class="rows">${got.map(rowHtml).join('')}</div></section>`;
   $('#list').innerHTML = html;
+  renderShopBar();
+  if (tab === 'meals') renderMeals();
+  if (tab === 'spend') renderSpend();
   const n = todo.length;
   $('#hsub').textContent = (n ? `${n} to get` : 'Nothing to get') + ' · ' + syncText();
   $('#syncDot').className = 'dot ' + (Sync.isLocal() ? 'local' : (!navigator.onLine || Sync.pending()) ? 'off' : '');
@@ -315,6 +388,7 @@ $('#list').addEventListener('click', e => {
   if (b.dataset.act === 'clear') return clearTrolley();
   if (b.dataset.act === 'week') return openWeek();
   const row = b.closest('.row'), it = Sync.get('items/' + row.dataset.id); if (!it) return;
+  if (b.dataset.act === 'photo') return showPhoto(it.name);
   if (b.dataset.act === 'tick') {
     if (it.done) { setDone(it, false); return; }
     row.classList.add('ticking');
@@ -330,6 +404,8 @@ function clearTrolley() {
 
 /* ---------- sheets ---------- */
 function openSheet(title, body, onOpen) {
+  const old = $('#sheet'), fresh = old.cloneNode(false);   // a fresh element: no listeners left over from the last sheet
+  old.replaceWith(fresh);
   $('#sheet').innerHTML = `<div class="sh"><h3>${title}</h3><button class="iconbtn" data-close aria-label="Close">✕</button></div><div class="sb">${body}</div>`;
   $('#scrim').classList.add('show');
   onOpen && onOpen($('#sheet'));
@@ -348,13 +424,33 @@ function openEdit(it) {
         <div class="field"><label for="eQty">How many</label><input class="inp" id="eQty" value="${esc(it.qty)}" placeholder="e.g. 2 or 1 kg"></div>
         <div class="field"><label for="eNote">Note</label><input class="inp" id="eNote" value="${esc(it.note)}" placeholder="e.g. the big one"></div>
       </div>
+      <label class="switch"><input type="checkbox" id="eSpecial" ${it.special ? 'checked' : ''}> 🏷️ Only buy it if it’s on special</label>
       <label class="switch"><input type="checkbox" id="eStaple" ${(Sync.get('usual/' + slug(it.name)) || {}).staple ? 'checked' : ''}> ⭐ Staple: always suggest it for a new week</label>
+      <div class="field"><span class="flabel">Photo</span><div class="photoBox" id="ePhoto"></div>
+        <input type="file" accept="image/*" capture="environment" id="eFile" hidden></div>
       <div class="field"><span class="flabel">Aisle</span><div class="agrid" id="eAisle">${grid()}</div></div>
       <button class="btn primary wide" type="submit">Save</button>
       <div style="height:10px"></div>
       <button class="btn danger wide" type="button" id="eDel">Remove from list</button>
       <p class="muted" style="text-align:center">${it.by ? 'Added by ' + esc(it.by) + ', ' : 'Added '}${ago(it.at)}</p>
     </form>`, sh => {
+    const pbox = sh.querySelector('#ePhoto');
+    const drawPhoto = () => {
+      const ph = photoOf(sh.querySelector('#eName').value.trim() || it.name);
+      pbox.innerHTML = ph ? `<img src="${ph}" alt=""><div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="btn sm" data-ph="take">📷 Change</button><button type="button" class="btn sm ghost" data-ph="del">Remove</button></div>`
+        : `<button type="button" class="btn sm" data-ph="take">📷 Add a photo</button><span class="muted">So the right brand goes in the trolley.</span>`;
+    };
+    drawPhoto();
+    pbox.addEventListener('click', e => {
+      const b = e.target.closest('[data-ph]'); if (!b) return;
+      if (b.dataset.ph === 'take') sh.querySelector('#eFile').click();
+      else { Sync.del('photo/' + slug(it.name)); drawPhoto(); render(); }
+    });
+    sh.querySelector('#eFile').addEventListener('change', async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { const data = await shrink(f); Sync.set('photo/' + slug(sh.querySelector('#eName').value.trim() || it.name), { data, at: Date.now() }); drawPhoto(); }
+      catch (err) { toast('Couldn’t use that photo'); }
+    });
     sh.querySelector('#eAisle').addEventListener('click', e => {
       const b = e.target.closest('[data-aisle]'); if (!b) return;
       aisle = b.dataset.aisle; sh.querySelector('#eAisle').innerHTML = grid();
@@ -366,11 +462,14 @@ function openEdit(it) {
     sh.querySelector('#editForm').addEventListener('submit', e => {
       e.preventDefault();
       const name = sh.querySelector('#eName').value.trim(); if (!name) return;
-      const next = { ...it, name, qty: sh.querySelector('#eQty').value.trim(), note: sh.querySelector('#eNote').value.trim(), aisle };
+      const special = sh.querySelector('#eSpecial').checked;
+      const next = { ...it, name, qty: sh.querySelector('#eQty').value.trim(), note: sh.querySelector('#eNote').value.trim(), aisle, special };
       Sync.set('items/' + it.id, next);
-      // Remember the aisle so this item lands there next time too.
+      // Remember the aisle (and staple / on-special) so this item comes back the same way next time.
       const s = slug(name), u = Sync.get('usual/' + s), staple = sh.querySelector('#eStaple').checked;
-      if (aisle !== it.aisle || name !== it.name || !!(u && u.staple) !== staple) Sync.set('usual/' + s, { s, n: 1, last: Date.now(), ...(u || {}), name, aisle, staple });
+      if (aisle !== it.aisle || name !== it.name || !!(u && u.staple) !== staple || !!(u && u.special) !== special) Sync.set('usual/' + s, { s, n: 1, last: Date.now(), ...(u || {}), name, aisle, staple, special });
+      // A photo follows the item's name.
+      if (name !== it.name && !photoOf(name) && photoOf(it.name)) Sync.set('photo/' + s, Sync.get('photo/' + slug(it.name)));
       closeSheet();
     });
   });
@@ -428,7 +527,7 @@ function openWeek() {
       if (clear && clear.checked) Sync.setMany(items().filter(i => i.done).map(i => ['items/' + i.id, null]));
       const all = [...g.staples, ...g.due, ...g.others, ...g.starters];
       const chosen = [...sh.querySelectorAll('.wk input:checked')].map(c => all.find(u => u.s === c.dataset.s)).filter(Boolean);
-      chosen.forEach(u => addItem(u.name, { aisle: u.aisle, quiet: true }));
+      chosen.forEach(u => addItem(u.name, { aisle: u.aisle, special: u.special, quiet: true }));
       closeSheet();
       toast(chosen.length ? `Added ${chosen.length} item${chosen.length > 1 ? 's' : ''}` : 'Nothing added');
       scrollTo({ top: 0, behavior: 'smooth' });
@@ -444,7 +543,9 @@ let noteAdds = [], noteDone = false, noteTimer = null;
 function queueNote(kind, name) {
   if (Sync.isLocal()) return;
   if (kind === 'add') { noteAdds.push(name); noteDone = false; } else noteDone = true;
-  clearTimeout(noteTimer); noteTimer = setTimeout(sendNote, 20000);
+  // Someone else is at the shops right now: tell them quickly.
+  const sh = shopping(), quick = sh && sh.device !== deviceId;
+  clearTimeout(noteTimer); noteTimer = setTimeout(sendNote, quick ? 3000 : 20000);
 }
 const joinNames = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
 function sendNote() {
@@ -453,9 +554,12 @@ function sendNote() {
   const who = myName() || 'Someone', adds = [...new Set(noteAdds)];
   const msg = adds.length
     ? { title: `🛒 ${who} added to the list`, body: adds.length <= 4 ? joinNames(adds) : adds.slice(0, 3).join(', ') + ` and ${adds.length - 3} more` }
-    : { title: `✅ ${who} finished the shop`, body: 'Everything on the list is in the trolley.' };
+    : { title: `✅ ${who} has everything on the list`, body: 'Everything is in the trolley.' };
   noteAdds = []; noteDone = false;
-  const sb = Sync.client(); if (!sb) return;
+  pushNote(msg);
+}
+function pushNote(msg) {
+  const sb = Sync.isLocal() ? null : Sync.client(); if (!sb) return;
   sb.functions.invoke('shop-notify', { body: { ...msg, device: deviceId } }).catch(() => {});
 }
 addEventListener('pagehide', sendNote);
@@ -518,6 +622,244 @@ async function pushNudge() {
     setPref('nudged', '1'); el.innerHTML = '';
     if (b.dataset.n === 'on') { try { await pushOn(); } catch (err) { toast('Couldn’t turn on notifications'); } }
   };
+}
+
+/* ---------- photos ---------- */
+// Photos are shrunk on the phone (about 30 KB) and kept with the item's name, so a
+// brand photo for "Peanut butter" is there every time it goes back on the list.
+function shrink(file, max = 480) {
+  return new Promise((ok, bad) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.72));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('bad image')); };
+    img.src = url;
+  });
+}
+function showPhoto(name) {
+  const ph = photoOf(name); if (!ph) return;
+  openSheet(esc(name), `<img src="${ph}" alt="" style="width:100%;border-radius:16px;display:block">`);
+}
+
+/* ---------- "I'm at the shops" ---------- */
+const SHOP_MAX = 4 * 3600e3;   // a shop that was never ended stops counting after 4 hours
+function shopping() { const s = Sync.get('meta/shopping'); return s && s.at && Date.now() - s.at < SHOP_MAX ? s : null; }
+const hm = t => new Date(t).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' });
+function renderShopBar() {
+  const s = shopping(), el = $('#shopBar');
+  if (!s) { el.innerHTML = Sync.isLocal() ? '' : `<div class="bar go"><span style="font-size:22px">🛒</span><div class="t">Heading to the shops?<small>Lets the others add last-minute things.</small></div><button class="btn sm primary" data-shop="start">I’m at the shops</button></div>`; return; }
+  if (s.device === deviceId) {
+    const fresh = items().filter(i => !i.done && i.at > s.at && i.by !== myName()).length;
+    el.innerHTML = `<div class="bar live"><span style="font-size:22px">🛒</span><div class="t">You’re shopping<small>Since ${hm(s.at)}${fresh ? ` · ${fresh} new from home` : ''}</small></div><button class="btn sm" data-shop="end">Done</button></div>`;
+  } else {
+    el.innerHTML = `<div class="bar live"><span style="font-size:22px">🛒</span><div class="t">${esc(s.by || 'Someone')} is at the shops<small>Since ${hm(s.at)}. Anything you add now pops up for them.</small></div></div>`;
+  }
+}
+$('#shopBar').addEventListener('click', e => {
+  const b = e.target.closest('[data-shop]'); if (!b) return;
+  if (b.dataset.shop === 'start') {
+    Sync.set('meta/shopping', { by: myName() || 'Someone', device: deviceId, at: Date.now() });
+    pushNote({ title: `🛒 ${myName() || 'Someone'} is at the shops`, body: 'Need anything? Add it to the list now.' });
+    toast('Told the others you’re at the shops');
+  } else endShop();
+});
+function endShop() {
+  Sync.del('meta/shopping');
+  const got = items().filter(i => i.done).length;
+  openSpendEntry({ fromShop: true, got });
+}
+
+/* ---------- tabs ---------- */
+let tab = 'list';
+function showTab(t) {
+  tab = t;
+  for (const x of ['list', 'meals', 'spend']) $('#tab-' + x).hidden = x !== t;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  render(); scrollTo(0, 0);
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
+
+/* ---------- meal planner ---------- */
+let weekOff = 0;
+const recipes = () => Sync.all('recipe').sort((a, b) => a.n.localeCompare(b.n));
+const monday = off => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + off * 7); return d; };
+const dayFmt = (d, o) => d.toLocaleDateString('en-AU', o);
+function seedRecipes() {
+  if (Sync.get('meta/recipes') || recipes().length) return;
+  if (!Sync.isLocal() && !Sync.connected()) return;   // wait until we've seen the server's copy
+  Sync.setMany([...STARTER_RECIPES.map(r => ['recipe/r-' + slug(r.n), { id: 'r-' + slug(r.n), n: r.n, e: r.e, i: r.i }]), ['meta/recipes', { seeded: Date.now() }]]);
+}
+function renderMeals() {
+  seedRecipes();
+  const mon = monday(weekOff), today = isoDay(new Date());
+  const days = [...Array(7)].map((_, k) => { const d = new Date(mon); d.setDate(mon.getDate() + k); return d; });
+  const sun = days[6];
+  const label = weekOff === 0 ? 'This week' : weekOff === 1 ? 'Next week' : weekOff === -1 ? 'Last week' : dayFmt(mon, { day: 'numeric', month: 'short' });
+  const plans = days.map(d => Sync.get('plan/' + isoDay(d)));
+  const toAdd = plans.filter(p => p && p.rid && !p.added && Sync.get('recipe/' + p.rid));
+  $('#tab-meals').innerHTML = `
+    <div class="wkhead"><button class="iconbtn" data-w="-1" aria-label="Previous week">‹</button>
+      <h2>${label}<div class="muted" style="font-weight:600">${dayFmt(mon, { day: 'numeric', month: 'short' })} – ${dayFmt(sun, { day: 'numeric', month: 'short' })}</div></h2>
+      <button class="iconbtn" data-w="1" aria-label="Next week">›</button></div>
+    <div class="rows">${days.map((d, k) => { const p = plans[k], r = p && p.rid && Sync.get('recipe/' + p.rid);
+      return `<button class="day${isoDay(d) === today ? ' today' : ''}" data-day="${isoDay(d)}"><span class="dn">${dayFmt(d, { weekday: 'short' })}<b>${d.getDate()}</b></span>
+        ${p ? `<span class="ml">${esc((r ? r.e : p.e) || '🍽️')} ${esc(r ? r.n : p.name)}</span>${p.added ? '<span class="ok">✓ on list</span>' : ''}` : '<span class="ml none">+ Plan dinner</span>'}</button>`; }).join('')}</div>
+    <div style="margin:14px 0 6px">${toAdd.length ? `<button class="btn primary wide" data-meals="add">🛒 Add ingredients for ${toAdd.length} dinner${toAdd.length > 1 ? 's' : ''}</button>`
+      : `<p class="muted" style="text-align:center">${plans.some(p => p && p.rid) ? 'Ingredients for this week are on the list.' : 'Tap a day to plan dinner. Then add all the ingredients to the list in one go.'}</p>`}</div>
+    <div class="aisle"><h2><span>📖</span>Recipes<span class="n">${recipes().length}</span></h2>
+      <div class="rows rlist">${recipes().map(r => `<button data-recipe="${r.id}"><span class="em">${esc(r.e || '🍽️')}</span><span>${esc(r.n)}<small>${r.i.length} ingredients</small></span></button>`).join('')}
+      <button data-recipe="new"><span class="em">➕</span><span>New recipe</span></button></div></div>`;
+}
+$('#tab-meals').addEventListener('click', e => {
+  const w = e.target.closest('[data-w]'); if (w) { weekOff += +w.dataset.w; return renderMeals(); }
+  const d = e.target.closest('[data-day]'); if (d) return pickMeal(d.dataset.day);
+  const r = e.target.closest('[data-recipe]'); if (r) return editRecipe(r.dataset.recipe === 'new' ? null : Sync.get('recipe/' + r.dataset.recipe));
+  if (e.target.closest('[data-meals=add]')) return addMealIngredients();
+});
+function pickMeal(day) {
+  const p = Sync.get('plan/' + day), d = new Date(day + 'T12:00');
+  openSheet(esc(dayFmt(d, { weekday: 'long', day: 'numeric', month: 'long' })), `
+    <input class="inp" id="mSearch" placeholder="Search recipes" style="margin-bottom:10px">
+    <div class="rows rlist" id="mList"></div>
+    <div class="field"><span class="flabel">Something else</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${['🥡 Takeaway', '♻️ Leftovers', '🍽️ Eating out', '🥪 Easy night'].map(x => `<button class="chip" data-other="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
+    ${p ? '<button class="btn danger wide" id="mClear">Clear this day</button>' : ''}`, sh => {
+    const list = () => { const q = sh.querySelector('#mSearch').value.trim().toLowerCase();
+      sh.querySelector('#mList').innerHTML = recipes().filter(r => !q || r.n.toLowerCase().includes(q)).map(r => `<button data-pick="${r.id}"><span class="em">${esc(r.e || '🍽️')}</span><span>${esc(r.n)}</span></button>`).join('') || '<p class="muted" style="padding:12px">No recipes match.</p>'; };
+    list(); sh.querySelector('#mSearch').addEventListener('input', list);
+    sh.addEventListener('click', e => {
+      const b = e.target.closest('[data-pick]'), o = e.target.closest('[data-other]');
+      if (b) { Sync.set('plan/' + day, { date: day, rid: b.dataset.pick, added: false }); closeSheet(); }
+      else if (o) { const [em, ...rest] = o.dataset.other.split(' '); Sync.set('plan/' + day, { date: day, name: rest.join(' '), e: em }); closeSheet(); }
+      else if (e.target.id === 'mClear') { Sync.del('plan/' + day); closeSheet(); }
+    });
+  });
+}
+const ING_RE = /^(\d+(?:\.\d+)?\s*(?:g|kg|ml|l|pk|packs?|tins?|cans?|bunch(?:es)?|x)?)\s+(.+)$/i;
+const parseIng = line => { const m = line.trim().match(ING_RE); return m ? { qty: m[1].replace(/\s+/g, ''), name: m[2].charAt(0).toUpperCase() + m[2].slice(1) } : { qty: '', name: line.trim() }; };
+function addMealIngredients() {
+  const mon = monday(weekOff);
+  const plans = [...Array(7)].map((_, k) => { const d = new Date(mon); d.setDate(mon.getDate() + k); return Sync.get('plan/' + isoDay(d)); })
+    .filter(p => p && p.rid && !p.added && Sync.get('recipe/' + p.rid));
+  const onList = new Set(items().filter(i => !i.done).map(i => slug(i.name)));
+  const merged = new Map();
+  for (const p of plans) {
+    const r = Sync.get('recipe/' + p.rid), dn = dayFmt(new Date(p.date + 'T12:00'), { weekday: 'short' });
+    for (const line of r.i) {
+      const g = parseIng(line); if (!g.name) continue;
+      const s = slug(g.name), m = merged.get(s) || { s, name: g.name, qtys: [], for: [] };
+      if (g.qty) m.qtys.push(g.qty); m.for.push(`${r.n} (${dn})`); merged.set(s, m);
+    }
+  }
+  const list = [...merged.values()].map(m => ({ ...m, have: PANTRY.includes(m.name.toLowerCase()), on: onList.has(m.s) }));
+  list.sort((a, b) => a.have - b.have || a.name.localeCompare(b.name));
+  openSheet('Add ingredients', `
+    <p class="muted" style="margin:0 0 10px">Untick anything you already have. Pantry basics start unticked.</p>
+    <div class="wlist">${list.map((m, k) => `<label class="wk"><input type="checkbox" data-k="${k}" ${m.have || m.on ? '' : 'checked'} ${m.on ? 'disabled' : ''}>
+      <span class="wn">${esc(m.name)}${m.qtys.length ? `<span class="qty">${esc(m.qtys.join(' + '))}</span>` : ''}<small>${m.on ? 'already on the list' : esc(m.for.join(', '))}${m.have && !m.on ? ' · usually in the pantry' : ''}</small></span></label>`).join('')}</div>
+    <button class="btn primary wide" id="iGo" style="position:sticky;bottom:0;margin-top:12px">Add to list</button>`, sh => {
+    sh.querySelector('#iGo').addEventListener('click', () => {
+      const picks = [...sh.querySelectorAll('.wk input:checked')].map(c => list[+c.dataset.k]);
+      picks.forEach(m => addItem(m.name, { qty: m.qtys.join(' + '), note: 'for ' + m.for.map(f => f.replace(/ \(.*\)$/, '')).filter((v, i, a) => a.indexOf(v) === i).join(', '), quiet: true }));
+      if (merged.size) Sync.setMany(plans.map(p => ['plan/' + p.date, { ...p, added: true }]));
+      closeSheet(); toast(`Added ${picks.length} ingredient${picks.length === 1 ? '' : 's'}`);
+    });
+  });
+}
+function editRecipe(r) {
+  openSheet(r ? 'Edit recipe' : 'New recipe', `
+    <form id="rForm">
+      <div style="display:grid;grid-template-columns:70px 1fr;gap:10px">
+        <div class="field"><label for="rE">Emoji</label><input class="inp" id="rE" value="${esc(r ? r.e : '🍽️')}" maxlength="4" style="text-align:center;font-size:22px;padding:7px"></div>
+        <div class="field"><label for="rN">Name</label><input class="inp" id="rN" value="${esc(r ? r.n : '')}" required placeholder="e.g. Nachos"></div>
+      </div>
+      <div class="field"><label for="rI">Ingredients, one per line</label><textarea class="inp" id="rI" rows="10" placeholder="500g beef mince&#10;Corn chips&#10;Grated cheese">${esc(r ? r.i.join('\n') : '')}</textarea></div>
+      <button class="btn primary wide" type="submit">Save</button>
+      ${r ? '<div style="height:10px"></div><button class="btn danger wide" type="button" id="rDel">Delete recipe</button>' : ''}
+    </form>`, sh => {
+    sh.querySelector('#rForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const n = sh.querySelector('#rN').value.trim(), i = sh.querySelector('#rI').value.split('\n').map(x => x.trim()).filter(Boolean);
+      if (!n) return;
+      const id = r ? r.id : 'r-' + uid();
+      Sync.set('recipe/' + id, { id, n, e: sh.querySelector('#rE').value.trim() || '🍽️', i });
+      closeSheet(); toast('Recipe saved');
+    });
+    const del = sh.querySelector('#rDel');
+    if (del) del.addEventListener('click', () => { Sync.del('recipe/' + r.id); closeSheet(); toast(`Deleted ${r.n}`, () => Sync.set('recipe/' + r.id, r)); });
+  });
+}
+
+/* ---------- spend tracker ---------- */
+const money = v => new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD', maximumFractionDigits: v >= 1000 ? 0 : 2 }).format(v || 0);
+const spends = () => Sync.all('spend').sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at);
+function weekTotals(n) {   // last n weeks, oldest first, Monday to Sunday
+  const all = spends();
+  return [...Array(n)].map((_, k) => {
+    const mon = monday(k - n + 1), from = isoDay(mon), toD = new Date(mon); toD.setDate(mon.getDate() + 6);
+    const to = isoDay(toD);
+    return { mon, total: all.filter(x => x.date >= from && x.date <= to).reduce((t, x) => t + x.amount, 0) };
+  });
+}
+function renderSpend() {
+  const weeks = weekTotals(8), thisWeek = weeks[7].total, budget = (Sync.get('meta/budget') || {}).weekly || 0;
+  const now = new Date(), mStart = isoDay(new Date(now.getFullYear(), now.getMonth(), 1));
+  const month = spends().filter(x => x.date >= mStart).reduce((t, x) => t + x.amount, 0);
+  const past = weeks.slice(0, 7).filter(w => w.total > 0), avg = past.length ? past.reduce((t, w) => t + w.total, 0) / past.length : 0;
+  const max = Math.max(budget, ...weeks.map(w => w.total), 1);
+  const list = spends().slice(0, 40);
+  $('#tab-spend').innerHTML = `
+    <div class="card"><div class="stat" style="margin:0"><div><div class="l">This week</div><div class="v">${money(thisWeek)}</div></div>
+      <div><div class="l">${budget ? 'Budget' : 'This month'}</div><div class="v">${budget ? money(budget) : money(month)}</div></div></div>
+      ${budget ? `<div class="meter${thisWeek > budget ? ' over' : ''}"><i style="width:${Math.min(100, thisWeek / budget * 100)}%"></i></div>
+        <p class="muted" style="margin:6px 0 0">${thisWeek > budget ? `${money(thisWeek - budget)} over budget` : `${money(budget - thisWeek)} left this week`} · ${money(month)} this month</p>` : ''}
+      <button class="btn sm ghost" data-spend="budget" style="margin-top:10px">${budget ? 'Change weekly budget' : 'Set a weekly budget'}</button></div>
+    <div class="card"><h4>Last 8 weeks</h4><p>${avg ? `About ${money(avg)} a week on average.` : 'Add your shops to see the trend.'}</p>
+      <div class="bars">${weeks.map((w, k) => `<div class="${k === 7 ? 'cur' : ''}"><span class="amt">${w.total ? '$' + Math.round(w.total) : ''}</span><span class="col"><i style="height:${w.total / max * 100}%"></i></span><span>${w.mon.getDate()}/${w.mon.getMonth() + 1}</span></div>`).join('')}</div></div>
+    <button class="btn primary wide" data-spend="add">+ Add a shop</button>
+    ${list.length ? `<div class="aisle"><h2><span>🧾</span>Shops</h2><div class="rows rlist">${list.map(x => `<button data-sp="${x.id}"><span class="em">🧾</span><span style="flex:1">${esc(x.store || 'Shop')}<small>${esc(dayFmt(new Date(x.date + 'T12:00'), { weekday: 'short', day: 'numeric', month: 'short' }))}${x.by ? ' · ' + esc(x.by) : ''}${x.note ? ' · ' + esc(x.note) : ''}</small></span><b>${money(x.amount)}</b></button>`).join('')}</div></div>` : ''}`;
+}
+$('#tab-spend').addEventListener('click', e => {
+  const b = e.target.closest('[data-spend]'), x = e.target.closest('[data-sp]');
+  if (x) return openSpendEntry({ entry: Sync.get('spend/' + x.dataset.sp) });
+  if (!b) return;
+  if (b.dataset.spend === 'add') openSpendEntry({});
+  else {
+    const cur = (Sync.get('meta/budget') || {}).weekly || '';
+    openSheet('Weekly budget', `<div class="field"><label for="bAmt">Budget per week ($)</label><input class="inp" id="bAmt" type="number" inputmode="decimal" min="0" step="1" value="${cur}" placeholder="e.g. 250"></div>
+      <button class="btn primary wide" id="bGo">Save</button>`, sh => sh.querySelector('#bGo').addEventListener('click', () => {
+      const v = parseFloat(sh.querySelector('#bAmt').value); Sync.set('meta/budget', { weekly: v > 0 ? v : 0 }); closeSheet();
+    }));
+  }
+});
+function openSpendEntry({ entry, fromShop, got }) {
+  const x = entry || { date: isoDay(new Date()), store: (spends()[0] || {}).store || 'Woolworths', amount: '' };
+  openSheet(entry ? 'Edit shop' : fromShop ? 'How much was the shop?' : 'Add a shop', `
+    ${fromShop ? `<p class="muted" style="margin:0 0 6px">Nice work${got ? `, ${got} thing${got > 1 ? 's' : ''} in the trolley` : ''}! Add the receipt total to keep track of spending, or skip.</p>` : ''}
+    <form id="sForm">
+      <div class="field"><label for="sAmt">Total ($)</label><input class="inp" id="sAmt" type="number" inputmode="decimal" min="0" step="0.01" value="${x.amount}" required style="font-size:22px;font-weight:800"></div>
+      <div class="two"><div class="field"><label for="sStore">Shop</label><input class="inp" id="sStore" value="${esc(x.store || '')}" list="storeList"></div>
+        <div class="field"><label for="sDate">Day</label><input class="inp" id="sDate" type="date" value="${x.date}"></div></div>
+      <datalist id="storeList">${[...new Set(['Woolworths', 'Coles', 'Aldi', 'Costco', 'Chemist', 'Bunnings', ...spends().map(s => s.store)])].map(s => `<option value="${esc(s)}">`).join('')}</datalist>
+      <div class="field"><label for="sNote">Note</label><input class="inp" id="sNote" value="${esc(x.note || '')}" placeholder="optional"></div>
+      <button class="btn primary wide" type="submit">Save</button>
+      ${entry ? '<div style="height:10px"></div><button class="btn danger wide" type="button" id="sDel">Delete</button>' : fromShop ? '<div style="height:10px"></div><button class="btn ghost wide" type="button" data-close>Skip</button>' : ''}
+    </form>`, sh => {
+    if (!entry) setTimeout(() => sh.querySelector('#sAmt').focus(), 250);
+    sh.querySelector('#sForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const amount = Math.round(parseFloat(sh.querySelector('#sAmt').value) * 100) / 100; if (!(amount >= 0)) return;
+      const id = entry ? entry.id : uid();
+      Sync.set('spend/' + id, { id, amount, store: sh.querySelector('#sStore').value.trim(), date: sh.querySelector('#sDate').value || isoDay(new Date()), note: sh.querySelector('#sNote').value.trim(), by: entry ? entry.by : myName(), at: entry ? entry.at : Date.now() });
+      closeSheet(); toast(`Saved ${money(amount)}`);
+    });
+    const del = sh.querySelector('#sDel');
+    if (del) del.addEventListener('click', () => { Sync.del('spend/' + entry.id); closeSheet(); toast('Deleted', () => Sync.set('spend/' + entry.id, entry)); });
+  });
 }
 
 /* ---------- settings ---------- */
@@ -689,7 +1031,7 @@ if (!Sync.isLocal()) {
 }
 if (!myName()) setTimeout(() => { if (!$('#login').classList.contains('show')) toast('Tip: add your name in ⚙️ Settings'); }, 1200);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
-window.__sl = { sendNote, queueNote, pushNudge, Sync, addItem, render, openEdit, openWeek, openSettings, openCalendar, listText };
+window.__sl = { showTab, endShop, renderMeals, addMealIngredients, openSpendEntry, sendNote, queueNote, pushNudge, Sync, addItem, render, openEdit, openWeek, openSettings, openCalendar, listText };
 </script>
 </body>
 </html>
