@@ -68,8 +68,8 @@ export function guessAisle(name) {
 // "2 milk", "milk x2", "milk 2L", "3x apples" -> { name, qty }
 export function parseItem(raw) {
   let s = raw.trim().replace(/\s+/g, ' '), qty = '';
-  let m = s.match(/^(\d+(?:\.\d+)?)\s*(?:x|×)?\s+(.+)$/i) || s.match(/^(\d+)(?:x|×)\s*(.+)$/i);
-  if (m) { qty = m[1]; s = m[2]; }
+  let m = s.match(/^(\d+(?:\.\d+)?\s*(?:g|kg|ml|l|pk|packs?|tins?|cans?)?)\s*(?:x|×)?\s+(.+)$/i) || s.match(/^(\d+)(?:x|×)\s*(.+)$/i);
+  if (m) { qty = m[1].replace(/\s+/g, ''); s = m[2]; }
   else if ((m = s.match(/^(.+?)\s*(?:x|×)\s*(\d+)$/i))) { s = m[1]; qty = m[2]; }
   return { name: s.charAt(0).toUpperCase() + s.slice(1), qty };
 }
