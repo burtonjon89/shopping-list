@@ -49,6 +49,7 @@ header>div:nth-child(2){min-width:0}
 #addForm{display:flex;gap:8px}
 #addInput{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;font-size:17px;outline:none}
 #addInput:focus{border-color:var(--accent)}
+#scanBtn{border:0;border-radius:14px;background:var(--card);box-shadow:var(--shadow);font-size:20px;width:50px;flex:none}
 #addBtn{border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:800;padding:0 18px;font-size:16px}
 #sugg{display:none;flex-wrap:wrap;gap:6px;padding:8px 2px 2px}
 #sugg.show{display:flex}
@@ -209,6 +210,7 @@ header>div:nth-child(2){min-width:0}
   <div id="addWrap">
     <form id="addForm" autocomplete="off">
       <input id="addInput" placeholder="Add an item, e.g. 2 milk" enterkeyhint="done" autocapitalize="sentences" aria-label="Add an item">
+      <button id="scanBtn" type="button" aria-label="Scan a barcode">📷</button>
       <button id="addBtn" type="submit">Add</button>
     </form>
     <div id="sugg"></div>
@@ -410,7 +412,7 @@ function openSheet(title, body, onOpen) {
   $('#scrim').classList.add('show');
   onOpen && onOpen($('#sheet'));
 }
-function closeSheet() { $('#scrim').classList.remove('show'); $('#sheet').innerHTML = ''; }
+function closeSheet() { stopScan(); $('#scrim').classList.remove('show'); $('#sheet').innerHTML = ''; }
 $('#scrim').addEventListener('click', e => { if (e.target === $('#scrim') || e.target.closest('[data-close]')) closeSheet(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
@@ -862,6 +864,95 @@ function openSpendEntry({ entry, fromShop, got }) {
   });
 }
 
+/* ---------- barcode scanning ---------- */
+// Chrome on Android has a built-in barcode reader (BarcodeDetector). A scanned code is
+// looked up first in the family's own list of scans (barcode/<code>, so a name you fix
+// sticks), then in Open Food Facts, a free shared product database with lots of
+// Australian groceries. If neither knows it, you type the name once.
+const OFF_AISLE = [
+  ['frozen', 'frozen'], ['ice-cream', 'frozen'], ['dairies', 'dairy'], ['milks', 'dairy'], ['cheeses', 'dairy'], ['yogurts', 'dairy'], ['eggs', 'dairy'],
+  ['breads', 'bakery'], ['meats', 'meat'], ['fishes', 'meat'], ['seafood', 'meat'], ['fresh-vegetables', 'fruitveg'], ['fresh-fruits', 'fruitveg'],
+  ['breakfast-cereals', 'breakfast'], ['spreads', 'breakfast'], ['coffees', 'breakfast'], ['teas', 'breakfast'], ['honeys', 'breakfast'],
+  ['biscuits', 'snacks'], ['chips', 'snacks'], ['crisps', 'snacks'], ['chocolates', 'snacks'], ['confectioneries', 'snacks'], ['snacks', 'snacks'],
+  ['beverages', 'drinks'], ['waters', 'drinks'], ['sodas', 'drinks'], ['juices', 'drinks'],
+  ['sauces', 'sauces'], ['condiments', 'sauces'], ['oils', 'sauces'], ['spices', 'sauces'], ['baking', 'baking'], ['flours', 'baking'], ['sugars', 'baking'],
+  ['pastas', 'pantry'], ['rices', 'pantry'], ['canned', 'pantry'], ['soups', 'pantry'], ['noodles', 'world'],
+  ['baby', 'baby'], ['pet-food', 'pet'],
+];
+const offAisle = tags => { for (const [k, a] of OFF_AISLE) if ((tags || []).some(t => t.includes(k))) return a; return null; };
+async function lookupBarcode(code) {
+  const mine = Sync.get('barcode/' + code);
+  if (mine) return { ...mine, from: 'family' };
+  try {
+    const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_en,brands,quantity,categories_tags`);
+    if (!r.ok) return null;
+    const j = await r.json(), p = j.product;
+    if (!p || j.status === 0) return null;
+    const brand = (p.brands || '').split(',')[0].trim(), nm = (p.product_name_en || p.product_name || '').trim();
+    if (!nm && !brand) return null;
+    const name = (brand && !nm.toLowerCase().includes(brand.toLowerCase()) ? brand + ' ' : '') + nm + (p.quantity ? ' ' + p.quantity : '');
+    return { name: name.trim(), aisle: offAisle(p.categories_tags) || guessAisle(nm || name), from: 'off' };
+  } catch (e) { return null; }
+}
+let scanStream = null, scanLoop = null;
+function stopScan() { clearTimeout(scanLoop); scanLoop = null; if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; } }
+async function openScan() {
+  const canDetect = 'BarcodeDetector' in window;
+  openSheet('Scan a barcode', `
+    ${canDetect ? `<div style="position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3">
+      <video id="scVid" playsinline muted style="width:100%;height:100%;object-fit:cover;display:block"></video>
+      <div style="position:absolute;left:12%;right:12%;top:38%;bottom:38%;border:3px solid rgba(255,255,255,.9);border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.25)"></div></div>
+      <p class="muted" id="scMsg" style="text-align:center">Point the camera at the barcode on the packet.</p>`
+      : '<p class="muted">This browser can’t read barcodes with the camera. Type the numbers under the barcode instead.</p>'}
+    <form id="scForm" style="display:flex;gap:8px;margin-top:8px"><input class="inp" id="scCode" inputmode="numeric" placeholder="Or type the barcode number" pattern="[0-9]{6,14}"><button class="btn" type="submit" style="white-space:nowrap">Look up</button></form>`, async sh => {
+    sh.querySelector('#scForm').addEventListener('submit', e => { e.preventDefault(); const c = sh.querySelector('#scCode').value.replace(/\D/g, ''); if (c.length >= 6) { stopScan(); scanned(c); } });
+    if (!canDetect) return;
+    try {
+      const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'] });
+      scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false });
+      const v = sh.querySelector('#scVid'); if (!v) return stopScan();
+      v.srcObject = scanStream; await v.play();
+      const tick = async () => {
+        if (!scanStream || !document.body.contains(v)) return stopScan();
+        try { const codes = await det.detect(v); if (codes.length) { navigator.vibrate && navigator.vibrate(60); stopScan(); return scanned(codes[0].rawValue); } } catch (err) {}
+        scanLoop = setTimeout(tick, 200);
+      };
+      tick();
+    } catch (err) {
+      const m = sh.querySelector('#scMsg'); if (m) m.textContent = 'Couldn’t open the camera. Allow camera access for this app, or type the number below.';
+    }
+  });
+}
+async function scanned(code) {
+  openSheet('Looking it up…', `<p class="muted" style="text-align:center;padding:20px 0">Barcode ${esc(code)}</p>`);
+  const hit = await lookupBarcode(code);
+  let aisle = hit && AISLE[hit.aisle] ? hit.aisle : 'other';
+  const grid = () => aisleOrder().map(k => `<button type="button" data-aisle="${k}" class="${k === aisle ? 'on' : ''}">${AISLE[k].e} ${esc(AISLE[k].n)}</button>`).join('');
+  openSheet(hit ? 'Add this?' : 'New barcode', `
+    <form id="bcForm">
+      <p class="muted" style="margin:0 0 6px">${hit ? (hit.from === 'family' ? 'You’ve scanned this before.' : 'Found in Open Food Facts. Tidy the name if you like: it’s remembered for next time.') : 'This one isn’t in the database yet. Name it once and it’s remembered.'}</p>
+      <div class="field"><label for="bcName">Item</label><input class="inp" id="bcName" value="${esc(hit ? hit.name : '')}" required placeholder="e.g. Weet-Bix 1.2kg"></div>
+      <div class="field"><label for="bcQty">How many</label><input class="inp" id="bcQty" placeholder="optional" inputmode="numeric"></div>
+      <div class="field"><span class="flabel">Aisle</span><div class="agrid" id="bcAisle">${grid()}</div></div>
+      <button class="btn primary wide" type="submit">Add to list</button>
+      <div style="height:10px"></div><button class="btn ghost wide" type="button" id="bcAgain">📷 Add and scan another</button>
+    </form>`, sh => {
+    if (!hit) setTimeout(() => sh.querySelector('#bcName').focus(), 250);
+    sh.querySelector('#bcAisle').addEventListener('click', e => { const b = e.target.closest('[data-aisle]'); if (!b) return; aisle = b.dataset.aisle; sh.querySelector('#bcAisle').innerHTML = grid(); });
+    const go = again => {
+      const name = sh.querySelector('#bcName').value.trim(); if (!name) return sh.querySelector('#bcName').focus();
+      Sync.set('barcode/' + code, { name, aisle, at: Date.now() });
+      const s = slug(name), u = Sync.get('usual/' + s);
+      if (u && u.aisle !== aisle) Sync.set('usual/' + s, { ...u, aisle });
+      addItem(name, { aisle, qty: sh.querySelector('#bcQty').value.trim() });
+      closeSheet();
+      if (again) openScan(); else toast(`Added ${name}`);
+    };
+    sh.querySelector('#bcForm').addEventListener('submit', e => { e.preventDefault(); go(false); });
+    sh.querySelector('#bcAgain').addEventListener('click', () => go(true));
+  });
+}
+
 /* ---------- settings ---------- */
 function openSettings() {
   const t = themePref();
@@ -1006,6 +1097,7 @@ function setTheme(t) { setPref('theme', t); applyTheme(); }
 darkMQ.addEventListener('change', applyTheme);
 $('#themeBtn').addEventListener('click', () => { const dark = document.documentElement.dataset.theme === 'dark'; setTheme(dark ? 'light' : 'dark'); });
 $('#setBtn').addEventListener('click', openSettings);
+$('#scanBtn').addEventListener('click', openScan);
 $('#calBtn').addEventListener('click', openCalendar);
 applyTheme();
 addEventListener('online', render); addEventListener('offline', render);
@@ -1031,7 +1123,7 @@ if (!Sync.isLocal()) {
 }
 if (!myName()) setTimeout(() => { if (!$('#login').classList.contains('show')) toast('Tip: add your name in ⚙️ Settings'); }, 1200);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
-window.__sl = { showTab, endShop, renderMeals, addMealIngredients, openSpendEntry, sendNote, queueNote, pushNudge, Sync, addItem, render, openEdit, openWeek, openSettings, openCalendar, listText };
+window.__sl = { scanned, lookupBarcode, showTab, endShop, renderMeals, addMealIngredients, openSpendEntry, sendNote, queueNote, pushNudge, Sync, addItem, render, openEdit, openWeek, openSettings, openCalendar, listText };
 </script>
 </body>
 </html>

@@ -17,6 +17,7 @@ Live at https://burtonjon89.github.io/shopping-list/ (GitHub Pages from `main`, 
 - 🛒 **I'm at the shops**: tells the other phones, and things added from home while you shop show up marked NEW (their notification comes after 3 seconds instead of 20).
 - 💰 **Spend**: after "Done" at the shops, type the receipt total. Shows this week against an optional weekly budget, this month, and the last 8 weeks.
 - 📷 Item photos (shrunk on the phone, kept per item name so they come back every week) and 🏷️ "only if on special" (type "nut butter if on special", or tick it on the item; remembered for next time).
+- 📷 Barcode scan (Chrome on Android's built-in reader): looks the product up in the family's past scans, then [Open Food Facts](https://world.openfoodfacts.org); names you fix are remembered (`barcode/<code>`). You can also type the number.
 - Light / Dark / match phone. Keeps the screen on while you're mid-shop.
 
 ## Files
