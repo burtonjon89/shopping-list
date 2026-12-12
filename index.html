@@ -160,6 +160,7 @@ header>div:nth-child(2){min-width:0}
     </form>
     <div id="sugg"></div>
   </div>
+  <div id="nudge"></div>
   <div id="list"></div>
 </div>
 
@@ -183,6 +184,7 @@ header>div:nth-child(2){min-width:0}
 <script type="module">
 import * as Sync from './sync.js';
 import { AISLES, AISLE, guessAisle, parseItem, slug } from './aisles.js';
+import * as Cfg from './config.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -224,6 +226,7 @@ function addItem(raw, opts = {}) {
     : { id: uid(), name, qty, note: '', aisle: opts.aisle || (remembered && remembered.aisle) || guessAisle(name), done: false, at: Date.now(), by: myName() };
   Sync.set('items/' + it.id, it);
   remember(it);
+  queueNote('add', it.name);
   if (!opts.quiet) flashLater(it.id);
 }
 function setDone(it, done) {
@@ -316,7 +319,7 @@ $('#list').addEventListener('click', e => {
   if (b.dataset.act === 'tick') {
     if (it.done) { setDone(it, false); return; }
     row.classList.add('ticking');
-    setTimeout(() => setDone(it, true), 380);
+    setTimeout(() => { setDone(it, true); if (!items().some(i => !i.done)) queueNote('done'); }, 380);
   } else openEdit(it);
 });
 function clearTrolley() {
@@ -434,6 +437,86 @@ function openWeek() {
   });
 }
 
+/* ---------- push notifications ---------- */
+// After someone adds things, wait until they've stopped for a bit, then send one
+// notification to the other phones: "Jon added Milk, Bread and 3 more".
+const deviceId = pref('device', '') || (() => { const d = uid(); setPref('device', d); return d; })();
+let noteAdds = [], noteDone = false, noteTimer = null;
+function queueNote(kind, name) {
+  if (Sync.isLocal()) return;
+  if (kind === 'add') { noteAdds.push(name); noteDone = false; } else noteDone = true;
+  clearTimeout(noteTimer); noteTimer = setTimeout(sendNote, 20000);
+}
+const joinNames = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
+function sendNote() {
+  clearTimeout(noteTimer);
+  if (!noteAdds.length && !noteDone) return;
+  const who = myName() || 'Someone', adds = [...new Set(noteAdds)];
+  const msg = adds.length
+    ? { title: `🛒 ${who} added to the list`, body: adds.length <= 4 ? joinNames(adds) : adds.slice(0, 3).join(', ') + ` and ${adds.length - 3} more` }
+    : { title: `✅ ${who} finished the shop`, body: 'Everything on the list is in the trolley.' };
+  noteAdds = []; noteDone = false;
+  const sb = Sync.client(); if (!sb) return;
+  sb.functions.invoke('shop-notify', { body: { ...msg, device: deviceId } }).catch(() => {});
+}
+addEventListener('pagehide', sendNote);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sendNote(); });
+
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:';
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+async function pushState() {
+  if (Sync.isLocal()) return 'local';
+  if (!pushSupported()) return isIOS ? 'ios-install' : 'unsupported';
+  const reg = await navigator.serviceWorker.getRegistration();
+  const sub = reg && await reg.pushManager.getSubscription();
+  return sub ? 'on' : Notification.permission === 'denied' ? 'blocked' : 'off';
+}
+const b64key = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+async function pushOn() {
+  if (await Notification.requestPermission() !== 'granted') { toast('Notifications are blocked for this app'); return false; }
+  const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64key(Cfg.vapidPublicKey) });
+  const { error } = await Sync.client().from('push_subs').upsert({ endpoint: sub.endpoint, sub: sub.toJSON(), device: deviceId, name: myName() });
+  if (error) { await sub.unsubscribe(); toast('Couldn’t turn on notifications. Try again online.'); return false; }
+  toast('🔔 Notifications on'); return true;
+}
+async function pushOff() {
+  const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
+  if (sub) { await Sync.client().from('push_subs').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); }
+  toast('🔕 Notifications off');
+}
+const PUSH_TEXT = {
+  local: 'Notifications need sharing to be set up.',
+  'ios-install': 'On iPhone, add this app to your Home Screen first (Share → Add to Home Screen), then open it from there to turn notifications on.',
+  unsupported: 'This browser can’t show notifications. Try Chrome, or install the app to your home screen.',
+  blocked: 'Notifications are blocked. Allow them for this app in your phone’s settings, then come back here.',
+  off: 'Get a notification when someone else adds to the list or finishes the shop.',
+  on: 'On for this phone. You’ll hear when someone else adds to the list or finishes the shop.',
+};
+async function fillPush(box) {
+  const st = await pushState();
+  box.innerHTML = `<p class="muted" style="margin:0 0 8px">${PUSH_TEXT[st]}</p>` +
+    (st === 'off' ? '<button class="btn primary" data-push="on">🔔 Turn on notifications</button>' : st === 'on' ? '<button class="btn ghost" data-push="off">Turn off on this phone</button>' : '');
+  box.onclick = async e => {
+    const b = e.target.closest('[data-push]'); if (!b) return;
+    b.disabled = true;
+    try { b.dataset.push === 'on' ? await pushOn() : await pushOff(); } catch (err) { toast('Couldn’t change notifications'); }
+    fillPush(box); render();
+  };
+}
+// A one-time nudge at the top of the list.
+async function pushNudge() {
+  const el = $('#nudge');
+  if (pref('nudged', '') || (await pushState()) !== 'off') { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="card nudge"><h4>🔔 Know when the list changes?</h4><p>Get a notification when someone adds things or finishes the shop.</p>
+    <div style="display:flex;gap:8px"><button class="btn primary sm" data-n="on">Turn on</button><button class="btn sm ghost" data-n="no">Not now</button></div></div>`;
+  el.onclick = async e => {
+    const b = e.target.closest('[data-n]'); if (!b) return;
+    setPref('nudged', '1'); el.innerHTML = '';
+    if (b.dataset.n === 'on') { try { await pushOn(); } catch (err) { toast('Couldn’t turn on notifications'); } }
+  };
+}
+
 /* ---------- settings ---------- */
 function openSettings() {
   const t = themePref();
@@ -442,7 +525,8 @@ function openSettings() {
     : `<p class="muted">Signed in as ${esc(userEmail || '')}. Changes show on every phone signed in to this login.</p><button class="btn ghost" id="sOut">Sign out</button>`;
   openSheet('Settings', `
     <div class="field"><label for="sName">Your name</label><input class="inp" id="sName" value="${esc(myName())}" placeholder="Shows who added each item" maxlength="20"></div>
-    <div class="field"><span class="flabel">Look</span><div class="seg" id="sTheme">${[['auto', '📱 Match phone'], ['light', '☀️ Light'], ['dark', '🌙 Dark']].map(([k, n]) => `<button data-t="${k}" class="${k === t ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+    <div class="field"><span class="flabel">Look</span><div class="seg" id="sTheme">${[['auto', '📱 Auto'], ['light', '☀️ Light'], ['dark', '🌙 Dark']].map(([k, n]) => `<button data-t="${k}" class="${k === t ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+    <div class="field"><span class="flabel">Notifications</span><div id="sPush"><p class="muted">Checking…</p></div></div>
     <label class="switch"><input type="checkbox" id="sWake" ${pref('wake', '1') === '1' ? 'checked' : ''}> Keep the screen on while shopping</label>
     <div class="field"><span class="flabel">Aisle order</span><p class="muted" style="margin:0 0 8px">Put the aisles in the order you walk through your store. This is shared with everyone.</p><div class="order" id="sOrder">${orderHtml()}</div>
       <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm ghost" id="sReset">Reset order</button></div></div>
@@ -450,6 +534,7 @@ function openSettings() {
     <div class="field"><span class="flabel">Account</span>${acct}</div>
   `, sh => {
     sh.querySelector('#sName').addEventListener('input', e => setPref('name', e.target.value.trim()));
+    fillPush(sh.querySelector('#sPush'));
     sh.querySelector('#sTheme').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; setTheme(b.dataset.t); sh.querySelectorAll('#sTheme button').forEach(x => x.classList.toggle('on', x === b)); });
     sh.querySelector('#sWake').addEventListener('change', e => { setPref('wake', e.target.checked ? '1' : '0'); keepAwake(); });
     sh.querySelector('#sOrder').addEventListener('click', e => {
@@ -588,6 +673,7 @@ if (!Sync.isLocal()) {
   Sync.onUser(u => {
     userEmail = u && u.email;
     $('#login').classList.toggle('show', !u);
+    if (u) setTimeout(pushNudge, 1500);
   });
   $('#loginForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -600,7 +686,7 @@ if (!Sync.isLocal()) {
 }
 if (!myName()) setTimeout(() => { if (!$('#login').classList.contains('show')) toast('Tip: add your name in ⚙️ Settings'); }, 1200);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
-window.__sl = { Sync, addItem, render, openEdit, openWeek, openSettings, openCalendar, listText };
+window.__sl = { sendNote, queueNote, pushNudge, Sync, addItem, render, openEdit, openWeek, openSettings, openCalendar, listText };
 </script>
 </body>
 </html>

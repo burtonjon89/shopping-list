@@ -183,3 +183,4 @@ export function setMany(list) {   // [[path, data|null], ...]: one save + one re
 }
 export function pending() { return outbox.length; }
 export { listen };
+export const client = () => sb;

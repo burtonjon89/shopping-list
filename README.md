@@ -12,6 +12,7 @@ Live at https://burtonjon89.github.io/shopping-list/ (GitHub Pages from `main`, 
 - Tap the circle to tick an item into the trolley; **Clear** empties the trolley (with Undo).
 - **Start next week's list** offers your ⭐ staples and the regulars that are due again, based on how often you buy them.
 - 📅 opens Google Calendar with a shop event (the list goes in the event) or a weekly shop-day reminder. No Google sign-in is needed.
+- 🔔 Push notifications: when someone adds things (one message per burst, e.g. "Jon added Milk, Bread and 3 more") or finishes the shop. Turn on per phone in ⚙️ Settings. iPhones need the app added to the Home Screen first.
 - Light / Dark / match phone. Keeps the screen on while you're mid-shop.
 
 ## Files
@@ -39,4 +40,22 @@ create policy "family add"    on public.shop_docs for insert to authenticated wi
 create policy "family change" on public.shop_docs for update to authenticated using (true) with check (true);
 create policy "family delete" on public.shop_docs for delete to authenticated using (true);
 alter publication supabase_realtime add table public.shop_docs;
+```
+
+### Notifications
+`push_subs` holds each phone's push subscription; the `shop-notify` Supabase Edge Function (`supabase/functions/shop-notify`,
+deployed with verify_jwt off because it checks the caller's login itself) sends to every phone except the sender's.
+Secrets `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` are set in Supabase; the public key is also in `config.js`.
+
+```sql
+create table public.push_subs (
+  endpoint text primary key,
+  sub jsonb not null,
+  device text,
+  name text,
+  created_at timestamptz not null default now()
+);
+alter table public.push_subs enable row level security;
+grant select, insert, update, delete on public.push_subs to authenticated;
+create policy "family subs" on public.push_subs for all to authenticated using (true) with check (true);
 ```
