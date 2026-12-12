@@ -1,6 +1,6 @@
 {
-  "name": "Shopping List",
-  "short_name": "Shopping",
+  "name": "Shopping Buddy",
+  "short_name": "Shopping Buddy",
   "description": "The family shopping list, shared between phones.",
   "id": "./",
   "start_url": "./",

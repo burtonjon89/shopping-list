@@ -1,6 +1,6 @@
 // Offline support: keeps the app's own files on the phone.
 // Supabase traffic is left alone: sync.js keeps its own offline copy of the data.
-const CACHE = 'shopping-list-v2';
+const CACHE = 'shopping-list-v3';
 const SHELL = ['./', 'index.html', 'aisles.js', 'sync.js', 'config.js', 'vendor/supabase-2.120.0.js', 'vendor/fonts/dm-sans-latin.woff2', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/badge-96.png'];
 
@@ -34,11 +34,11 @@ self.addEventListener('fetch', e => {
 // Push notifications: "Jon added Milk, Bread and 3 more".
 self.addEventListener('push', e => {
   let d = {};
-  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: 'Shopping list', body: e.data && e.data.text() }; }
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: 'Shopping Buddy', body: e.data && e.data.text() }; }
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
     // The app is open and on screen: it already shows the change live.
     if (list.some(c => c.visibilityState === 'visible' && c.focused)) return;
-    return self.registration.showNotification(d.title || 'Shopping list', {
+    return self.registration.showNotification(d.title || 'Shopping Buddy', {
       body: d.body || '', tag: d.tag || 'shop', renotify: true,
       icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', data: { url: self.registration.scope },
     });

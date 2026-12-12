@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Shopping List</title>
+<title>Shopping Buddy</title>
 <meta name="theme-color" content="#f6f7f4" id="themeColor">
 <script>
 // Theme: 'auto' follows the phone, or 'light' / 'dark'. Set before the page draws so it never flashes.
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Shopping">
+<meta name="apple-mobile-web-app-title" content="Shopping Buddy">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -144,7 +144,7 @@ header>div:nth-child(2){min-width:0}
   <header>
     <div class="logo">🛒</div>
     <div>
-      <div class="htitle">Shopping List</div>
+      <div class="htitle">Shopping Buddy</div>
       <div class="hsub"><span class="dot" id="syncDot"></span><span id="hsub">Loading…</span></div>
     </div>
     <div class="hbtns">
@@ -170,7 +170,7 @@ header>div:nth-child(2){min-width:0}
 <div id="login">
   <div class="in">
     <div class="logo">🛒</div>
-    <h1>Shopping List</h1>
+    <h1>Shopping Buddy</h1>
     <div class="muted">Sign in with the family login you use for the Baby Tracker.</div>
     <form id="loginForm">
       <div class="field"><label for="lEmail">Email</label><input class="inp" id="lEmail" name="email" type="email" autocomplete="username" required></div>
@@ -184,7 +184,6 @@ header>div:nth-child(2){min-width:0}
 <script type="module">
 import * as Sync from './sync.js';
 import { AISLES, AISLE, guessAisle, parseItem, slug } from './aisles.js';
-import * as Cfg from './config.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -475,7 +474,11 @@ const b64key = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s 
 async function pushOn() {
   if (await Notification.requestPermission() !== 'granted') { toast('Notifications are blocked for this app'); return false; }
   const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
-  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64key(Cfg.vapidPublicKey) });
+  const { data: k, error: kerr } = await Sync.client().functions.invoke('shop-notify', { body: { action: 'key' } });
+  if (kerr || !k || !k.key) { toast('Couldn’t turn on notifications. Try again online.'); return false; }
+  let sub = await reg.pushManager.getSubscription();
+  if (sub) await sub.unsubscribe();
+  sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64key(k.key) });
   const { error } = await Sync.client().from('push_subs').upsert({ endpoint: sub.endpoint, sub: sub.toJSON(), device: deviceId, name: myName() });
   if (error) { await sub.unsubscribe(); toast('Couldn’t turn on notifications. Try again online.'); return false; }
   toast('🔔 Notifications on'); return true;
@@ -621,7 +624,7 @@ function openCalendar() {
     });
     sh.querySelector('#cShare').addEventListener('click', async () => {
       const text = listText(4000) || 'The shopping list is empty.';
-      if (navigator.share) { try { await navigator.share({ title: 'Shopping list', text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      if (navigator.share) { try { await navigator.share({ title: 'Shopping Buddy', text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText(text); toast('List copied'); } catch (e) { toast('Couldn’t copy the list'); }
     });
   });

@@ -1,4 +1,4 @@
-# Shopping List
+# Shopping Buddy
 
 The family shopping list as a phone app (PWA). Everyone signed in sees the same list and changes show up live.
 It works offline and catches up when back online.
@@ -45,7 +45,9 @@ alter publication supabase_realtime add table public.shop_docs;
 ### Notifications
 `push_subs` holds each phone's push subscription; the `shop-notify` Supabase Edge Function (`supabase/functions/shop-notify`,
 deployed with verify_jwt off because it checks the caller's login itself) sends to every phone except the sender's.
-Secrets `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` are set in Supabase; the public key is also in `config.js`.
+The function makes its own VAPID key pair on first use and keeps it in the `push_keys` table (row level security on,
+no grants, so only its service role reads it). Phones fetch the public half from the function before subscribing.
+To change keys, delete the row: phones then need to turn notifications off and on again.
 
 ```sql
 create table public.push_subs (
@@ -58,4 +60,8 @@ create table public.push_subs (
 alter table public.push_subs enable row level security;
 grant select, insert, update, delete on public.push_subs to authenticated;
 create policy "family subs" on public.push_subs for all to authenticated using (true) with check (true);
+
+create table public.push_keys (id int primary key, public_key text not null, private_key text not null);
+alter table public.push_keys enable row level security;
+revoke all on public.push_keys from anon, authenticated;
 ```
