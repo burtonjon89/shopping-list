@@ -22,6 +22,20 @@ export const STARTER_RECIPES = [
   { e: '🍜', n: 'Chicken noodle soup', i: ['Chicken breast', 'Chicken stock', 'Egg noodles', 'Carrots', 'Celery', 'Onion'] },
 ];
 
+
+// Homemade, high-protein dinners (added in app v6). Phones that already have recipes get these
+// once through the meta/recipes "v" number, so a recipe someone deleted from the first set stays deleted.
+export const RECIPES_V = 2;
+export const HOME_RECIPES = [
+  { e: '🍠', n: 'Sweet potato bolognese', i: ['500g lean beef mince', 'Onion', 'Garlic', 'Carrot', 'Zucchini', '700g passata', 'Tomato paste', 'Sweet potatoes', 'Parmesan'] },
+  { e: '🌿', n: 'Pesto pasta with chicken', i: ['600g chicken thighs', 'Penne', 'Basil pesto', 'Cherry tomatoes', 'Baby spinach', 'Parmesan'] },
+  { e: '🥚', n: 'Eggs & smoked salmon on toast', i: ['Eggs', 'Smoked salmon', 'Sourdough', 'Avocado', 'Baby spinach', 'Lemon'] },
+  { e: '🐑', n: 'Lamb rump & roast veg', i: ['Lamb rumps', 'Sweet potatoes', 'Pumpkin', 'Red onion', 'Broccolini', 'Rosemary'] },
+  { e: '🥗', n: 'Rump steak & salad', i: ['Rump steak', 'Baby potatoes', 'Salad mix', 'Cherry tomatoes', 'Cucumber', 'Avocado'] },
+  { e: '🫘', n: 'Lentil & chickpea curry', i: ['Red lentils', 'Tinned chickpeas', 'Light coconut milk', 'Curry paste', 'Onion', 'Baby spinach', 'Basmati rice', 'Greek yoghurt'] },
+  { e: '🍱', n: 'Chicken, rice & edamame bowls', i: ['Chicken breast', 'Jasmine rice', 'Frozen edamame', 'Cucumber', 'Carrots', 'Soy sauce', 'Sesame seeds'] },
+];
+
 // Things most kitchens already have: the meal planner leaves these unticked
 // when it offers a recipe's ingredients, so you only add them if you're out.
 export const PANTRY = ['salt', 'pepper', 'oil', 'olive oil', 'garlic', 'soy sauce', 'plain flour', 'flour', 'sugar', 'butter', 'milk',
