@@ -76,11 +76,22 @@ revoke all on public.push_keys from anon, authenticated;
 ### Releasing an update
 1. Bump `APP_VERSION` in `index.html`, `v` (and the notes) in `version.json`, and `CACHE` in `sw.js`.
 2. Merge to `main`. Open apps show an "updated, Reload" bar; the first open after updating shows What's new.
-3. Optional push to every phone (needs the `pg_net` extension), run in the Supabase SQL editor:
+3. The **Announce update** GitHub Action (`.github/workflows/announce-update.yml`) runs when `version.json` changes on
+   `main`. It waits until GitHub Pages serves the new version, then calls the `app-updates` function, which pushes
+   "✨ Shopping Buddy updated" with the first note (or a `"push"` text in `version.json`) to every phone with
+   notifications on. Each version is sent once (`update_log` table), so re-running the Action is harmless.
+
+### Update notifications for all the family apps
+`supabase/functions/app-updates` (deployed with verify_jwt off) does this for Game Room (`games`), the Baby Tracker (`baby`)
+and Shopping Buddy (`shopping`). It uses the same VAPID keys as `shop-notify`. Game Room and Baby Tracker devices
+subscribe through it into `update_subs`; Shopping Buddy's release pushes go to the phones in `push_subs`.
+
 ```sql
-select net.http_post(
-  url := 'https://mjkezdkerunupkzxwycq.supabase.co/functions/v1/shop-notify',
-  body := jsonb_build_object('title', '✨ Shopping Buddy updated', 'body', 'New: barcode scanning. Open the app to get it.'),
-  headers := jsonb_build_object('Content-Type', 'application/json',
-    'x-release-token', (select release_token from public.push_keys where id = 1)));
+create table public.update_subs (endpoint text primary key, app text not null, sub jsonb not null,
+  created_at timestamptz not null default now());
+alter table public.update_subs enable row level security;
+revoke all on public.update_subs from anon, authenticated;
+create table public.update_log (app text primary key, v int not null, sent_at timestamptz not null default now());
+alter table public.update_log enable row level security;
+revoke all on public.update_log from anon, authenticated;
 ```
